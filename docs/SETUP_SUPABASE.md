@@ -65,6 +65,7 @@ Buka **Authentication**:
   - Username: `resend`
   - Password: API key Resend (`re_...`)
   Alamat uji `onboarding@resend.dev` hanya dapat dipakai untuk uji ke alamat akun Resend. Agar OTP bisa dikirim ke email pengguna lain, verifikasi domain yang kamu miliki di Resend lalu gunakan alamat pengirim dari domain tersebut. Jangan gunakan `localhost` sebagai host dan jangan masukkan API key ke repo/aplikasi.
+- **Alternatif Gmail untuk demo kelompok:** gunakan akun Gmail khusus aplikasi, aktifkan Verifikasi 2 Langkah, lalu buat App Password Google. Di Custom SMTP Supabase, isi Sender email dan Username dengan alamat Gmail yang sama, Sender name `Tuturin`, Host `smtp.gmail.com`, Port `465`, dan Password dengan App Password. Jangan gunakan password login Gmail biasa. Akun kampus/Google Workspace bisa membatasi App Password; jika opsi tersebut tidak tersedia, gunakan layanan SMTP lain.
 
 ## 4. Hubungkan aplikasi
 1. Buka `config.js`, isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari langkah 1.

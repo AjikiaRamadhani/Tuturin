@@ -6,21 +6,20 @@ Proyek dibuat dengan Expo SDK 58 dan React Native. Versi saat ini menggunakan Su
 
 ## Fitur
 
-- Daftar, masuk, reset kata sandi, dan hapus akun.
-- Halaman sambutan animasi, tautan undangan, dan layar untuk membuat password pertama/reset.
+- Daftar, masuk, reset kata sandi dengan kode OTP 6 digit, dan hapus akun.
+- Halaman sambutan animasi, tautan undangan admin, dan layar untuk membuat kata sandi pertama.
 - Peran `learner` dan `admin`; pendaftaran baru selalu menjadi pelajar.
 - Preferensi belajar: level, tujuan, dan target harian.
 - Jalur belajar bertahap sesuai tujuan, dari level yang dipilih; pelajaran berikutnya terbuka setelah pelajaran aktif selesai.
-- Kursus Percakapan Harian berisi 9 pelajaran bertingkat, dengan latihan memilih frasa, menyusun kata, dan berbicara.
+- Katalog awal berisi 18 pelajaran di tiga level, dengan latihan memilih frasa, menyusun kata, dan berbicara.
 - Pelajaran terkunci hanya dapat dibuka setelah urutan jalurnya terbuka; tautan langsung ke materi terkunci diarahkan kembali ke Jalur Belajar.
-- Foto profil dapat diganti atau dihapus dari halaman Profil; penghapusan mengembalikan gambar bawaan Nala.
+- Foto profil dapat diunggah, diganti, atau dihapus dari halaman Profil; penghapusan mengembalikan gambar bawaan Nala.
 - Target harian dan streak terpisah dari progres kursus, sehingga progres jalur tetap tersimpan lintas hari.
 - Latihan berbicara dengan Nala, transkrip simulasi, feedback kecocokan transkrip, latihan tata bahasa, dan pilihan jawaban.
 - Penyimpanan hasil pelajaran, streak, dan kosakata per akun.
 - Fallback katalog lokal ketika daftar pelajaran server tidak dapat dimuat.
 - Dashboard admin di dalam aplikasi/website untuk mengelola pelajaran dan akun.
 - Navigasi bawah untuk Beranda, Latihan, dan Profil.
-- Foto profil opsional dari galeri, disimpan di Supabase Storage.
 
 Nala dan penilaian bahasa masih berbasis aturan lokal; aplikasi belum menggunakan AI untuk menilai audio atau pelafalan. Pengenalan suara memerlukan development build/APK yang mendukung modul native.
 
@@ -50,6 +49,8 @@ Untuk menjalankan website dari proyek yang sama, gunakan `npx expo start --web`.
 
 Ikuti [docs/SETUP_SUPABASE.md](docs/SETUP_SUPABASE.md) untuk membuat tabel, bucket foto profil, seed materi, dan menetapkan akun admin pertama. Jika database sudah pernah diisi, jalankan ulang `supabase/schema.sql` lalu `supabase/seed.sql`; keduanya aman dijalankan ulang.
 
+Reset kata sandi meminta kode OTP melalui email. Supabase harus memakai template **Reset Password** yang berisi `{{ .Token }}` dan SMTP yang dapat mengirim ke alamat pengguna. Panduan template dan konfigurasi SMTP tersedia di [docs/SETUP_SUPABASE.md](docs/SETUP_SUPABASE.md).
+
 ## Struktur proyek
 
 | Lokasi | Tanggung jawab |
@@ -60,7 +61,6 @@ Ikuti [docs/SETUP_SUPABASE.md](docs/SETUP_SUPABASE.md) untuk membuat tabel, buck
 | `src/services/` | Class service/repository untuk autentikasi, profil, pelajaran, progres, dan kosakata |
 | `src/domain/lessons.js`, `src/domain/learningPath.js` | Katalog pelajaran dan aturan jalur bertahap serta pembukaan pelajaran |
 | `src/data.js`, `src/domain/` | Data bawaan dan aturan latihan/penilaian |
-| `src/services/` | Repository data, penyimpanan lokal, autentikasi, dan adapter speech recognition |
 | `src/components/ui.js`, `src/theme.js` | Komponen UI bersama, warna, dan tipografi |
 | `docs/` | Catatan versi dan riwayat pengembangan |
 | `supabase/schema.sql` | Skema, fungsi database, trigger, dan kebijakan RLS |
@@ -69,15 +69,26 @@ Ikuti [docs/SETUP_SUPABASE.md](docs/SETUP_SUPABASE.md) untuk membuat tabel, buck
 
 Struktur `services` memakai class repository/service agar akses data dan autentikasi terpisah dari UI. React screens tetap berupa komponen fungsional, sesuai pola React.
 
-## Build APK Android
+## Build dan pasang APK Android
 
-`eas.json` menyediakan profil `preview` untuk APK. Pastikan konfigurasi Supabase sudah benar dan akun Expo memiliki akses ke proyek:
+Profil `preview` di `eas.json` menghasilkan APK yang bisa dipasang langsung di HP Android, tanpa Expo Go. Pastikan `config.js` berisi Project URL dan publishable/anon key Supabase yang benar. Konfigurasi itu akan tertanam ke dalam APK.
+
+Login ke Expo dan tautkan proyek ke EAS. Perintah `init` hanya perlu dijalankan saat pertama kali:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init
+```
+
+Mulai build cloud:
 
 ```bash
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-Konfigurasi klien akan tertanam dalam APK. Jika kredensial berubah, build ulang APK. Untuk rilis publik, siapkan kebijakan privasi dan pengungkapan data yang sesuai.
+Jika diminta, pilih agar EAS mengelola Android keystore. Setelah build selesai, buka tautan artifact dari EAS pada HP, unduh APK, lalu pasang. Android mungkin meminta izin memasang aplikasi dari browser atau file manager.
+
+Setiap perubahan kode aplikasi atau konfigurasi Supabase yang tertanam memerlukan APK baru. Profil `preview` ditujukan untuk instalasi langsung; untuk Google Play siapkan build `.aab` produksi. Lihat [panduan build APK Expo](https://docs.expo.dev/build-reference/apk/).
 
 ## Pengujian
 

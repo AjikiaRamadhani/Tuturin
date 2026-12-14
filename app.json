@@ -8,7 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Tuturin memakai pengenalan suara untuk memeriksa ucapanmu.",
+        "NSMicrophoneUsageDescription": "Tuturin memakai mikrofon agar kamu bisa berlatih berbicara."
+      }
     },
     "android": {
       "package": "com.nullpointer.tuturin",
@@ -17,7 +21,10 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -48,6 +55,17 @@
       "expo-router",
       "expo-status-bar",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "1c196676-d8c4-47cd-94ec-3064e57b4e34"
+      }
+    },
+    "owner": "tuturin"
   }
 }
