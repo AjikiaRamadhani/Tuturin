@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { Screen, Card, CardHeader, Button, Badge, Icon, T } from '../components/ui.js';
 import { TUTOR_NAME } from '../data.js';
 import { mastery, formatDuration } from '../domain/logic.js';
@@ -26,17 +26,20 @@ export default function SummaryScreen({ lesson, result, streak, savedVocab, onTo
   return (
     <Screen>
       <Card tone="teal">
-        <View style={{ alignItems: 'center' }}>
-          <Icon name="trophy" size={44} color="#FFFFFF" />
-          <T v="h1" testID="objective-complete" color="#FFFFFF" style={{ marginTop: 8, textAlign: 'center' }}>
-            Tujuan tercapai
-          </T>
-          <T color="rgba(255,255,255,0.9)" testID="summary-lesson-title" style={{ marginTop: 4, textAlign: 'center' }}>
-            {lesson.title}
-          </T>
-          <T color="rgba(255,255,255,0.9)" style={{ marginTop: 4, textAlign: 'center' }}>
-            {`${TUTOR_NAME}: Kerja bagus, sampai ketemu di pelajaran berikutnya!`}
-          </T>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1, paddingRight: 8 }}>
+            <Icon name="trophy" size={30} color="#FFFFFF" />
+            <T v="h1" testID="objective-complete" color="#FFFFFF" style={{ marginTop: 8 }}>
+              Tujuan tercapai!
+            </T>
+            <T color="rgba(255,255,255,0.92)" testID="summary-lesson-title" style={{ marginTop: 4 }}>
+              {lesson.title}
+            </T>
+            <T color="rgba(255,255,255,0.9)" style={{ marginTop: 6 }}>
+              {`${TUTOR_NAME}: Kerja bagus!`}
+            </T>
+          </View>
+          <Image source={require('../../assets/nala-cheer.jpg')} resizeMode="contain" accessibilityLabel="Nala merayakan pelajaran selesai" style={{ width: 92, height: 92, borderRadius: 20, backgroundColor: '#FFFFFF' }} />
         </View>
       </Card>
 

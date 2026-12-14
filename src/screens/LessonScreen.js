@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Image, Pressable, TextInput, View } from 'react-native';
 import { Screen, Card, CardHeader, Button, Badge, ProgressBar, Icon, T } from '../components/ui.js';
 import { startListening, isSpeechAvailable } from '../services/speechRecognition.js';
 import { TUTOR_NAME } from '../data.js';
@@ -51,19 +51,20 @@ function NalaBubble({ text, testID }) {
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10 }}>
       <View
         style={{
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          backgroundColor: colors.coral,
+          width: 48,
+          height: 48,
+          borderRadius: 16,
+          overflow: 'hidden',
+          backgroundColor: '#FFFFFF',
+          borderWidth: 1,
+          borderColor: colors.border,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <T v="label" color="#FFFFFF">
-          N
-        </T>
+        <Image source={require('../../assets/nala-listening.jpg')} resizeMode="contain" accessibilityLabel="Nala mendengarkan" style={{ width: 48, height: 48 }} />
       </View>
-      <View style={{ flex: 1, marginLeft: 10, backgroundColor: colors.surface, borderRadius: 20, padding: 14 }}>
+      <View style={{ flex: 1, marginLeft: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 14 }}>
         <T v="caption" color={colors.muted} style={{ marginBottom: 2 }}>
           {TUTOR_NAME.toUpperCase()}
         </T>
@@ -445,6 +446,8 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
         <View>
           <Card>
             <View style={{ alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                <Image source={require('../../assets/nala-cheer.jpg')} resizeMode="contain" accessibilityLabel="Nala memberi semangat" style={{ width: 74, height: 74, borderRadius: 18, backgroundColor: '#FFFFFF' }} />
               <View
                 style={{
                   width: 132,
@@ -461,6 +464,7 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
                 <T v="caption" color={colors.muted}>
                   KECOCOKAN TRANSKRIP
                 </T>
+              </View>
               </View>
               <T v="h2" testID="score-label" style={{ marginTop: 14, textAlign: 'center' }}>
                 {labelForScore(last.result.score)}
@@ -547,8 +551,8 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
       ) : exerciseType === 'speak' ? (
         <View>
           <View style={{ alignItems: 'center', marginVertical: 12 }}>
-            <View style={{ width: 144, height: 144, borderRadius: 72, backgroundColor: 'rgba(242,107,122,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <View style={{ width: 116, height: 116, borderRadius: 58, backgroundColor: 'rgba(242,107,122,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 144, height: 144, borderRadius: 72, backgroundColor: colors.coralSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 116, height: 116, borderRadius: 58, backgroundColor: 'rgba(244,63,94,0.16)', alignItems: 'center', justifyContent: 'center' }}>
                 <Pressable
                   testID="mic-button"
                   onPress={handleMic}

@@ -12,6 +12,8 @@ export default function HomeRoute() {
 
   return <HomeScreen
       prefs={preferences}
+      displayName={profile?.display_name}
+      avatarUrl={profile?.avatar_url}
       progress={progress}
       lessons={learningPath}
       streak={streak}

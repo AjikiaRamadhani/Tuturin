@@ -72,6 +72,10 @@ export default function AccountScreen({
     setError('');
     setAvatarBusy(true);
     try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        throw new Error('Izin akses foto belum diberikan. Izinkan Tuturin mengakses foto lalu coba lagi.');
+      }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsEditing: true,
@@ -79,6 +83,7 @@ export default function AccountScreen({
         quality: 0.75,
       });
       if (result.canceled) return;
+      if (!result.assets?.[0]?.uri) throw new Error('Foto tidak berhasil dipilih. Coba pilih foto lain.');
       await onUpdateAvatar(result.assets[0]);
     } catch (e) {
       setError(e.message || 'Foto profil belum berhasil diperbarui.');
@@ -127,7 +132,7 @@ export default function AccountScreen({
         >
           <View style={{ width: 92, height: 92, borderRadius: 46, overflow: 'hidden', backgroundColor: colors.coralSoft, alignItems: 'center', justifyContent: 'center' }}>
             <Image
-              source={profile.avatar_url ? { uri: profile.avatar_url } : require('../../../assets/nala-lion.png')}
+              source={profile.avatar_url ? { uri: profile.avatar_url } : require('../../../assets/nala-profile-peek.jpg')}
               accessibilityLabel="Foto profil"
               style={{ width: 92, height: 92, borderRadius: 46 }}
             />

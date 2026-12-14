@@ -3,43 +3,43 @@
 
 export const colors = {
   // Dasar
-  bg: '#FAF8FF',
+  bg: '#F9FAFB',
   card: '#FFFFFF',
-  surface: '#F2F3FF',
-  surfaceHigh: '#EAEDFD',
-  border: '#E5E7F7',
-  outline: '#DEBFC0',
-  text: '#171B26',
-  muted: '#574142',
-  ink: '#1B1F2A',
+  surface: '#FDFCFF',
+  surfaceHigh: '#F1F5F9',
+  border: '#E2E8F0',
+  outline: '#68788F',
+  text: '#0B1C30',
+  muted: '#38485D',
+  ink: '#0B1C30',
 
   // Merah muda (aksi utama)
-  primary: '#A93445',
-  primaryLedge: '#7F2433',
-  coral: '#F26B7A',
-  coralDeep: '#CC4558',
-  coralSoft: '#FDECEF',
+  primary: '#BC0B3B',
+  primaryLedge: '#85082D',
+  coral: '#F43F5E',
+  coralDeep: '#BC0B3B',
+  coralSoft: '#FFECEC',
 
   // Hijau teal (struktur, jawaban benar)
-  teal: '#166A5B',
-  tealSoft: '#E3F2EF',
-  mint: '#A2EEDB',
-  onMint: '#00201A',
+  teal: '#006B5F',
+  tealSoft: '#E5F8F4',
+  mint: '#B4FFF1',
+  onMint: '#00201C',
 
   // Kuning (tips, kata tambahan)
-  yellow: '#F5B335',
-  yellowSoft: '#FEF7E6',
-  onYellow: '#5F4100',
+  yellow: '#FBBF24',
+  yellowSoft: '#FFEFD4',
+  onYellow: '#795900',
 
   // Umpan balik salah
-  bad: '#93000A',
-  badBg: '#FFDAD6',
+  bad: '#BA1A1A',
+  badBg: '#FCE8E6',
 
   // Alias lama supaya kode lain tetap kompatibel
-  good: '#166A5B',
-  goodBg: '#A2EEDB',
-  warn: '#5F4100',
-  warnBg: '#FEF7E6',
+  good: '#006B5F',
+  goodBg: '#B4FFF1',
+  warn: '#795900',
+  warnBg: '#FFEFD4',
 };
 
 export const fonts = {

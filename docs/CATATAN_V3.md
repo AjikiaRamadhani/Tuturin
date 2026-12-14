@@ -26,7 +26,8 @@ Mulai dari `docs/SETUP_SUPABASE.md`.
 Sambutan: `welcome-login`, `welcome-register`
 Navigasi bawah: `tab-home`, `tab-training`, `tab-profile`
 Masuk/Daftar: `auth-title`, `auth-name`, `auth-email`, `auth-password`, `auth-submit`, `auth-switch`, `auth-forgot`, `auth-error`, `auth-info`
-Callback email dan password: `set-password-title`, `new-password`, `confirm-password`, `set-password-submit`, `set-password-error`
+Reset password OTP: `reset-otp-title`, `reset-otp`, `reset-otp-submit`, `reset-otp-error`, `reset-change-email`, `reset-resend-code`
+Callback undangan dan password baru: `set-password-title`, `new-password`, `confirm-password`, `set-password-submit`, `set-password-error`
 Status: `status-title`, `status-body`, `status-retry`, `status-signout`
 Beranda: `account-button`, `sync-warning`, `lessons-empty`
 Akun/profil: `account-title`, `account-name`, `account-email`, `account-role`, `account-admin-note`, `profile-level`, `profile-goal`, `profile-target`, `logout-button`,

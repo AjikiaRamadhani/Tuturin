@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, TextInput, View } from 'react-native';
+import { Alert, TextInput, useWindowDimensions, View } from 'react-native';
 import { Screen, Title, Card, CardHeader, Button, Badge, Chip, T } from '../components/ui.js';
 import { GOALS, LEVELS } from '../data.js';
 import { colors, fonts } from '../theme.js';
@@ -18,6 +18,8 @@ const inputStyle = {
 };
 
 export default function AdminScreen({ profile, lessonsApi, usersApi, onSignOut, onOpenAccount }) {
+  const { width } = useWindowDimensions();
+  const compact = width < 560;
   const [tab, setTab] = useState('lessons');
   const [lessons, setLessons] = useState([]);
   const [users, setUsers] = useState([]);
@@ -172,14 +174,14 @@ export default function AdminScreen({ profile, lessonsApi, usersApi, onSignOut, 
   };
 
   return (
-    <Screen>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Screen contentMaxWidth={width >= 900 ? 1120 : 640}>
+      <View style={{ flexDirection: compact ? 'column' : 'row', justifyContent: 'space-between', alignItems: compact ? 'stretch' : 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Badge label="RUANG ADMIN" tone="coral" icon="shield-checkmark-outline" />
           <Title testID="admin-title" style={{ marginTop: 10 }}>Hai, {profile.display_name || 'Admin'}!</Title>
           <T color={colors.muted} style={{ marginTop: 4 }}>{profile.email}</T>
         </View>
-        <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: compact ? 'row' : 'column', gap: 8 }}>
           <Button label="Akun" variant="secondary" icon="person-outline" onPress={onOpenAccount} />
           <Button label="Keluar" variant="ghost" icon="log-out-outline" onPress={logout} />
         </View>

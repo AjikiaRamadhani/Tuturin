@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Screen, Title, Card, CardHeader, Button, Badge, Icon, T } from '../components/ui.js';
 import { TUTOR_NAME } from '../data.js';
 import { colors } from '../theme.js';
@@ -40,9 +40,12 @@ export default function LessonIntroScreen({ lesson, onStart, onBack }) {
       </Card>
 
       <Card tone="surface">
-        <T color={colors.muted}>
-          {`${TUTOR_NAME} menemanimu berlatih dengan beberapa cara: memahami arti, menyusun kata, dan mengucapkan frasa. Kamu mendapat umpan balik setelah setiap jawaban.`}
-        </T>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <T color={colors.muted} style={{ flex: 1, paddingRight: 8 }}>
+            {`${TUTOR_NAME} menemanimu memahami arti, menyusun kata, dan mengucapkan frasa. Kamu mendapat umpan balik setelah setiap jawaban.`}
+          </T>
+          <Image source={require('../../assets/nala-study.jpg')} resizeMode="contain" accessibilityLabel="Nala siap membantu latihan" style={{ width: 76, height: 76, borderRadius: 18, backgroundColor: '#FFFFFF' }} />
+        </View>
       </Card>
 
       <Button testID="intro-start" label="Mulai Pelajaran" iconRight="arrow-forward" onPress={onStart} />

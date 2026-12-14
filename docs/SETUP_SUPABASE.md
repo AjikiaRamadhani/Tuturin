@@ -20,12 +20,51 @@ Buka **Authentication**:
 - **Providers > Email**: pastikan aktif.
   - **Confirm email**: matikan selama pengembangan dan pengujian Maestro supaya akun baru langsung bisa masuk.
     Nyalakan lagi saat dipakai orang sungguhan. Aplikasi sudah menangani kedua keadaan.
-- **URL Configuration**: isi **Site URL** dengan alamat website Tuturin yang akan dipakai. Tambahkan juga URL berikut ke **Redirect URLs**:
+- **URL Configuration**: isi **Site URL** dengan alamat website Tuturin yang akan dipakai. Tambahkan URL berikut ke **Redirect URLs** untuk tautan undangan admin:
   - `tuturin://auth-callback` untuk APK/development build.
   - `http://localhost:8081/auth-callback` untuk website lokal (sesuaikan port jika Expo menampilkan port lain).
-  Saat mengundang dari Dashboard, arahkan tautan undangan ke `tuturin://auth-callback` jika kolom redirect tersedia. Email reset yang diminta dari APK memakai alamat callback ini otomatis.
-- Email bawaan Supabase dibatasi beberapa email per jam. Untuk pemakaian nyata pasang SMTP sendiri
-  (Authentication > Emails > SMTP Settings).
+  Saat mengundang dari Dashboard, arahkan tautan undangan ke `tuturin://auth-callback` jika kolom redirect tersedia. Reset kata sandi memakai kode OTP, jadi tidak memerlukan tautan callback.
+- **Email Templates > Reset Password**: ubah isi email agar menampilkan kode OTP `{{ .Token }}`. Contoh template berwarna:
+  ```html
+  <div style="margin:0; padding:32px 12px; background-color:#F9FAFB; font-family:Arial,Helvetica,sans-serif; color:#0B1C30;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:520px; margin:0 auto; background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:24px; overflow:hidden;">
+      <tr>
+        <td style="padding:28px 32px; background-color:#BC0B3B; color:#FFFFFF;">
+          <p style="margin:0; font-size:13px; font-weight:bold; letter-spacing:2px; text-transform:uppercase;">TUTURIN</p>
+          <h1 style="margin:12px 0 0; font-size:25px; line-height:1.3;">Atur ulang kata sandi</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:30px 32px 12px;">
+          <p style="margin:0; font-size:16px; line-height:1.6;">Hai! Gunakan kode ini untuk melanjutkan dan membuat kata sandi baru.</p>
+          <div style="margin:24px 0; padding:20px 12px; border:1px solid #B4FFF1; border-radius:18px; background-color:#E5F8F4; text-align:center;">
+            <p style="margin:0 0 8px; color:#006B5F; font-size:12px; font-weight:bold; letter-spacing:1px; text-transform:uppercase;">Kode verifikasi</p>
+            <p style="margin:0; color:#BC0B3B; font-size:34px; line-height:1.3; font-weight:bold; letter-spacing:10px;">{{ .Token }}</p>
+          </div>
+          <p style="margin:0; color:#38485D; font-size:14px; line-height:1.6;">Masukkan kode tersebut di aplikasi Tuturin. Kode ini hanya bisa digunakan sekali.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:8px 32px 28px;">
+          <div style="padding:14px 16px; border-radius:14px; background-color:#FFEFD4; color:#795900; font-size:13px; line-height:1.5;">
+            Kalau kamu tidak meminta reset kata sandi, abaikan email ini. Akunmu tetap aman.
+          </div>
+          <p style="margin:22px 0 0; color:#68788F; font-size:12px; line-height:1.5; text-align:center;">Belajar sedikit demi sedikit bersama Tuturin.</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+  ```
+  Untuk flow OTP, ganti seluruh isi template dengan contoh tersebut dan hapus tautan lama yang memakai `{{ .ConfirmationURL }}`. Tautan itu dapat dibuka otomatis oleh pemindai keamanan email sehingga kode dianggap sudah digunakan.
+- SMTP bawaan Supabase hanya mengirim ke alamat email anggota organisasi/proyek dan dibatasi sekitar 2 email per jam. Jadi reset password ke email lain bisa gagal walaupun template OTP sudah benar. Untuk menerima email ke alamat umum, atur SMTP sendiri di **Authentication > Emails > SMTP Settings**; tidak perlu domain aplikasi Tuturin untuk menguji flow OTP di aplikasi.
+- **Contoh konfigurasi Resend untuk uji awal:** buat akun Resend dengan alamat email yang akan menerima kode, lalu buat API key. Di Supabase, aktifkan Custom SMTP dan isi:
+  - Sender email: `onboarding@resend.dev`
+  - Sender name: `Tuturin`
+  - Host: `smtp.resend.com`
+  - Port: `465`
+  - Username: `resend`
+  - Password: API key Resend (`re_...`)
+  Alamat uji `onboarding@resend.dev` hanya dapat dipakai untuk uji ke alamat akun Resend. Agar OTP bisa dikirim ke email pengguna lain, verifikasi domain yang kamu miliki di Resend lalu gunakan alamat pengirim dari domain tersebut. Jangan gunakan `localhost` sebagai host dan jangan masukkan API key ke repo/aplikasi.
 
 ## 4. Hubungkan aplikasi
 1. Buka `config.js`, isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari langkah 1.
@@ -35,7 +74,7 @@ Buka **Authentication**:
 ## 5. Buat akun admin pertama
 Pendaftaran tetap membuat akun sebagai pelajar. Admin memakai formulir masuk yang sama, lalu aplikasi menampilkan dashboard khusus berdasarkan role database. Alamat email khusus saja tidak memberi hak admin.
 1. Jika akun admin sudah dibuat lewat **Authentication > Users > Add user > Send invitation**, buka email undangannya dari HP yang sudah memasang APK terbaru Tuturin. Setelah redirect Supabase diarahkan ke `tuturin://auth-callback`, aplikasi memverifikasi tautan dan menampilkan layar **Buat password**.
-   Kalau akun dibuat lewat **Add user** tanpa invitation, buka aplikasi, pilih **Lupa password?**, lalu ikuti email reset untuk membuat password. Ini juga cara termudah untuk akun yang sudah terlanjur dibuat tanpa password.
+   Kalau akun dibuat lewat **Add user** tanpa invitation, buka aplikasi, pilih **Lupa password?**, masukkan email, lalu masukkan kode OTP dari email dan atur kata sandi baru. Cara yang sama bisa dipakai jika lupa kata sandi.
    Untuk membuat akun admin dari nol, daftar dulu dari aplikasi menggunakan email khusus yang kamu inginkan.
 2. Di SQL Editor jalankan (ganti emailnya):
    ```sql
@@ -66,6 +105,7 @@ karena nilainya ikut tertanam di APK.
 - Akun nonaktif tidak bisa membaca pelajaran atau menyimpan progres.
 - Pengguna bisa menghapus akunnya sendiri dari menu Akun (semua datanya ikut terhapus).
 - Foto profil berada di bucket privat `avatars`; setiap akun hanya bisa membaca, mengunggah, dan menghapus file pada folder dengan ID miliknya. Pengguna dapat mengganti foto atau menghapusnya untuk kembali ke gambar bawaan.
+- Jika foto gagal diunggah, pastikan `supabase/schema.sql` sudah dijalankan agar bucket `avatars` dan policy Storage terbentuk. Aplikasi mengunggah data foto sebagai `ArrayBuffer` agar cocok dengan React Native/Expo Go, dan ukuran foto dibatasi 5 MB.
 
 ## Hal yang perlu diketahui
 - Proyek Supabase gratis **dijeda otomatis jika tidak dipakai sekitar 7 hari**. Buka dashboard lalu klik Restore.

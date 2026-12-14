@@ -11,7 +11,10 @@ export default function AuthRoute() {
       initialMode={mode === 'register' ? 'register' : 'login'}
       onSignIn={signIn}
       onSignUp={signUp}
-      onReset={resetPassword}
+      onReset={async (email) => {
+        await resetPassword(email);
+        router.push({ pathname: '/set-password', params: { email } });
+      }}
       onBackWelcome={() => router.replace('/welcome')}
     />
   );

@@ -37,10 +37,12 @@ export class ProfileRepository extends BaseService {
   async saveAvatar(userId, asset, previousPath) {
     const response = await fetch(asset.uri);
     if (!response.ok) throw new Error('Foto tidak dapat dibaca dari perangkat.');
-    const file = await response.blob();
-    if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran foto maksimal 5 MB.');
+    // Supabase Storage recommends ArrayBuffer for React Native uploads; Blob/File
+    // can behave inconsistently in Expo Go and native React Native runtimes.
+    const file = await response.arrayBuffer();
+    if (file.byteLength > 5 * 1024 * 1024) throw new Error('Ukuran foto maksimal 5 MB.');
 
-    const contentType = asset.mimeType || file.type || 'image/jpeg';
+    const contentType = asset.mimeType || response.headers.get('content-type') || 'image/jpeg';
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
       throw new Error('Pilih foto berformat JPG, PNG, atau WebP.');
     }

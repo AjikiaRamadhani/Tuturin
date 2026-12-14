@@ -141,6 +141,7 @@ export function TuturinProvider({ children }) {
   const signIn = useCallback((email, password) => services.auth.signIn(email, password), []);
   const signUp = useCallback((email, password, name) => services.auth.signUp(email, password, name), []);
   const resetPassword = useCallback((email) => services.auth.resetPassword(email), []);
+  const verifyPasswordResetOtp = useCallback((email, token) => services.auth.verifyPasswordResetOtp(email, token), []);
   const signOut = useCallback(() => services.auth.signOut(), []);
   const deleteAccount = useCallback(async () => {
     if (user && savedAvatarPath) {
@@ -238,6 +239,7 @@ export function TuturinProvider({ children }) {
     signIn,
     signUp,
     resetPassword,
+    verifyPasswordResetOtp,
     signOut,
     deleteAccount,
     savePreferences,
@@ -247,7 +249,7 @@ export function TuturinProvider({ children }) {
     toggleVocabulary,
   }), [
     phase, session, user, profile, lessons, lessonsSource, progress, streak, today,
-    pathCompleted, vocabulary, syncWarning, result, retry, signIn, signUp, resetPassword, signOut,
+    pathCompleted, vocabulary, syncWarning, result, retry, signIn, signUp, resetPassword, verifyPasswordResetOtp, signOut,
     deleteAccount, savePreferences, updateAvatar, removeAvatar, finishLesson, toggleVocabulary,
   ]);
 

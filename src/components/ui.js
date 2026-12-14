@@ -23,11 +23,11 @@ export function T({ v = 'body', color = colors.text, style, children, ...rest })
   );
 }
 
-export function Screen({ children, hasBottomNav = false, avoidKeyboard = false }) {
+export function Screen({ children, hasBottomNav = false, avoidKeyboard = false, contentMaxWidth = 640 }) {
   const content = (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={{ padding: 20, paddingTop: topPad, paddingBottom: hasBottomNav ? 132 : 40 }}
+      contentContainerStyle={{ width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center', paddingHorizontal: 24, paddingTop: topPad, paddingBottom: hasBottomNav ? 132 : 40 }}
       keyboardShouldPersistTaps="handled"
     >
       {children}
@@ -67,10 +67,10 @@ export function Brand() {
 const CARD_TONES = {
   default: { bg: colors.card, border: colors.border },
   teal: { bg: colors.teal, border: colors.teal },
-  tealSoft: { bg: colors.tealSoft, border: 'rgba(22,106,91,0.15)' },
+  tealSoft: { bg: colors.tealSoft, border: 'rgba(0,107,95,0.12)' },
   coral: { bg: colors.coralDeep, border: colors.coralDeep },
-  coralSoft: { bg: colors.coralSoft, border: 'rgba(204,69,88,0.15)' },
-  yellowSoft: { bg: colors.yellowSoft, border: 'rgba(245,179,53,0.35)' },
+  coralSoft: { bg: colors.coralSoft, border: 'rgba(188,11,59,0.12)' },
+  yellowSoft: { bg: colors.yellowSoft, border: 'rgba(251,191,36,0.3)' },
   surface: { bg: colors.surface, border: colors.border },
 };
 
@@ -108,7 +108,7 @@ export function CardHeader({ icon, title, subtitle, right }) {
 const BUTTONS = {
   primary: { bg: colors.primary, border: colors.primary, ledge: 4, ledgeColor: colors.primaryLedge, text: '#FFFFFF' },
   light: { bg: '#FFFFFF', border: '#FFFFFF', ledge: 4, ledgeColor: '#E8C4C9', text: colors.primary },
-  secondary: { bg: colors.tealSoft, border: 'rgba(22,106,91,0.25)', ledge: 1.5, ledgeColor: 'rgba(22,106,91,0.25)', text: colors.teal },
+  secondary: { bg: colors.tealSoft, border: 'rgba(0,107,95,0.2)', ledge: 1.5, ledgeColor: 'rgba(0,107,95,0.2)', text: colors.teal },
   ghost: { bg: 'transparent', border: 'transparent', ledge: 1.5, ledgeColor: 'transparent', text: colors.ink },
 };
 
@@ -178,7 +178,7 @@ export function Chip({ label, selected, onPress, testID, icon }) {
 
 const BADGES = {
   mint: { bg: colors.mint, fg: colors.onMint },
-  yellow: { bg: '#FFDEAC', fg: colors.onYellow },
+  yellow: { bg: colors.yellowSoft, fg: colors.onYellow },
   coral: { bg: colors.coralSoft, fg: colors.primary },
   surface: { bg: colors.surfaceHigh, fg: colors.ink },
   white: { bg: 'rgba(255,255,255,0.2)', fg: '#FFFFFF' },
@@ -212,9 +212,9 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   card: {
-    borderRadius: 28,
-    borderWidth: 1.5,
-    padding: 20,
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 16,
     marginBottom: 16,
   },
   iconCircle: {

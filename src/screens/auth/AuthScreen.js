@@ -90,8 +90,7 @@ export default function AuthScreen({ onSignIn, onSignUp, onReset, initialMode = 
         }
       } else {
         await onReset(mail);
-        setInfo('Jika email terdaftar, tautan untuk mengatur password baru sudah dikirim. Buka tautannya di emailmu.');
-        setMode('login');
+        setInfo('Jika email terdaftar, kode verifikasi sudah dikirim. Periksa emailmu.');
       }
     } catch (e) {
       setError(e.message || 'Terjadi kesalahan. Coba lagi.');
@@ -101,7 +100,7 @@ export default function AuthScreen({ onSignIn, onSignUp, onReset, initialMode = 
   };
 
   const titles = { login: 'Masuk ke Tuturin', register: 'Buat akun Tuturin', forgot: 'Lupa password' };
-  const labels = { login: 'Masuk', register: 'Daftar', forgot: 'Kirim Tautan' };
+  const labels = { login: 'Masuk', register: 'Daftar', forgot: 'Kirim Kode' };
 
   return (
     <Screen>
@@ -111,7 +110,7 @@ export default function AuthScreen({ onSignIn, onSignUp, onReset, initialMode = 
       </Title>
       <T color={colors.muted} style={{ marginBottom: 20 }}>
         {mode === 'forgot'
-          ? 'Masukkan email akunmu. Kami kirim tautan untuk mengatur password baru.'
+          ? 'Masukkan email akunmu. Kami kirim kode verifikasi 6 digit untuk mengatur ulang kata sandi.'
           : 'Belajar berbicara bahasa Inggris bersama Nala. Progresmu tersimpan di akunmu.'}
       </T>
 

@@ -1,5 +1,4 @@
 import { BaseService } from './BaseService.js';
-import * as Linking from 'expo-linking';
 
 export class AuthService extends BaseService {
   async getSession() {
@@ -42,9 +41,11 @@ export class AuthService extends BaseService {
   }
 
   async resetPassword(email) {
-    this.unwrap(await this.client.auth.resetPasswordForEmail(email, {
-      redirectTo: Linking.createURL('auth-callback'),
-    }));
+    return this.unwrap(await this.client.auth.resetPasswordForEmail(email));
+  }
+
+  async verifyPasswordResetOtp(email, token) {
+    return this.unwrap(await this.client.auth.verifyOtp({ email, token, type: 'recovery' }));
   }
 
   async updatePassword(password) {

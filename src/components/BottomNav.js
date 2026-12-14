@@ -46,17 +46,19 @@ export default function BottomNav({ active }) {
         left: 20,
         right: 20,
         bottom,
-        minHeight: 68,
+        minHeight: 72,
         padding: 5,
-        borderRadius: 999,
-        backgroundColor: '#252936',
+        borderRadius: 24,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: colors.border,
         flexDirection: 'row',
         alignItems: 'center',
-        shadowColor: '#171B26',
-        shadowOffset: { width: 0, height: 5 },
-        shadowOpacity: 0.16,
-        shadowRadius: 12,
-        elevation: 8,
+        shadowColor: '#0B1C30',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.08,
+        shadowRadius: 18,
+        elevation: 5,
       }}
     >
       <Animated.View
@@ -67,7 +69,7 @@ export default function BottomNav({ active }) {
           top: 5,
           bottom: 5,
           width: tabWidth,
-          borderRadius: 999,
+          borderRadius: 18,
           backgroundColor: colors.primary,
           transform: [{ translateX: indicatorOffset }],
         }}
@@ -94,7 +96,7 @@ export default function BottomNav({ active }) {
             style={({ pressed }) => ({
               flex: 1,
               minHeight: 58,
-              borderRadius: 999,
+              borderRadius: 18,
               backgroundColor: 'transparent',
               alignItems: 'center',
               justifyContent: 'center',
@@ -102,9 +104,9 @@ export default function BottomNav({ active }) {
             })}
           >
             <Animated.View style={{ transform: [{ scale: iconScale }] }}>
-              <Icon name={selected ? item.activeIcon : item.icon} size={21} color={selected ? '#FFFFFF' : '#C3C7D2'} />
+            <Icon name={selected ? item.activeIcon : item.icon} size={21} color={selected ? '#FFFFFF' : colors.muted} />
             </Animated.View>
-            <T v="caption" color={selected ? '#FFFFFF' : '#C3C7D2'} style={{ marginTop: 2, fontSize: 11 }}>
+            <T v="caption" color={selected ? '#FFFFFF' : colors.muted} style={{ marginTop: 2, fontSize: 11 }}>
               {item.label}
             </T>
           </Pressable>

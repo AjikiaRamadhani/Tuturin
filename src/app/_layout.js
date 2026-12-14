@@ -31,7 +31,7 @@ function RouteGate() {
       router.replace('/status?kind=config');
       return;
     }
-    if (phase === 'signedOut' && !['index', 'welcome', 'auth', 'auth-callback'].includes(route)) {
+    if (phase === 'signedOut' && !['index', 'welcome', 'auth', 'auth-callback', 'set-password'].includes(route)) {
       router.replace('/welcome');
       return;
     }
@@ -43,7 +43,7 @@ function RouteGate() {
       router.replace(`/status?kind=${phase}`);
       return;
     }
-    if (phase === 'onboarding' && route !== 'index' && route !== 'onboarding') {
+    if (phase === 'onboarding' && route !== 'index' && route !== 'onboarding' && route !== 'set-password') {
       router.replace('/onboarding');
       return;
     }

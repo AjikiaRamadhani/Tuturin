@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { Animated, Easing, Platform } from 'react-native';
+import { Animated, Easing, Image, Platform } from 'react-native';
 import { Screen, Brand, Button, T } from '../components/ui.js';
 import { colors, fonts } from '../theme.js';
 
@@ -43,26 +43,28 @@ export default function WelcomeScreen({ onLogin, onRegister }) {
   return (
     <Screen>
       <Brand />
-      <Animated.View style={{ alignItems: 'center', marginTop: 54, opacity: heroOpacity, transform: [{ translateY: heroLift }] }}>
+      <Animated.View style={{ alignItems: 'center', marginTop: 24, opacity: heroOpacity, transform: [{ translateY: heroLift }] }}>
         <Animated.View style={{
-          width: 164,
-          height: 164,
-          borderRadius: 42,
-          backgroundColor: colors.coralSoft,
+          width: 202,
+          height: 202,
+          borderRadius: 32,
+          backgroundColor: '#FFFFFF',
+          borderWidth: 1,
+          borderColor: colors.border,
           alignItems: 'center',
           justifyContent: 'center',
           transform: [{ scale: logoScale }],
         }}>
-          <Animated.Image
-            source={require('../../assets/icon.png')}
-            accessibilityLabel="Logo Tuturin"
+          <Image
+            source={require('../../assets/nala-welcome.jpg')}
+            accessibilityLabel="Nala menyambutmu belajar"
             resizeMode="contain"
-            style={{ width: 148, height: 148, borderRadius: 34 }}
+            style={{ width: 194, height: 194, borderRadius: 28 }}
           />
         </Animated.View>
         <Animated.View style={{ alignItems: 'center', opacity: copyOpacity, transform: [{ translateY: copyLift }] }}>
-          <T v="caption" color={colors.teal} style={{ marginTop: 32, letterSpacing: 1.2 }}>LATIHAN BICARA BAHASA INGGRIS</T>
-          <T style={{ fontFamily: fonts.extrabold, fontSize: 34, lineHeight: 42, textAlign: 'center', marginTop: 10 }}>
+          <T v="caption" color={colors.teal} style={{ marginTop: 20, letterSpacing: 1.2 }}>LATIHAN BICARA BAHASA INGGRIS</T>
+          <T style={{ fontFamily: fonts.extrabold, fontSize: 32, lineHeight: 40, textAlign: 'center', marginTop: 8 }}>
             Sedikit demi sedikit, makin lancar.
           </T>
           <T color={colors.muted} style={{ textAlign: 'center', marginTop: 12, maxWidth: 340 }}>
@@ -71,7 +73,7 @@ export default function WelcomeScreen({ onLogin, onRegister }) {
         </Animated.View>
       </Animated.View>
 
-      <Animated.View style={{ marginTop: 36, gap: 12, opacity: actionsOpacity, transform: [{ translateY: actionsLift }] }}>
+      <Animated.View style={{ marginTop: 24, gap: 12, opacity: actionsOpacity, transform: [{ translateY: actionsLift }] }}>
         <Button testID="welcome-login" label="Masuk" iconRight="arrow-forward" onPress={onLogin} />
         <Button testID="welcome-register" label="Buat akun baru" variant="secondary" onPress={onRegister} />
       </Animated.View>

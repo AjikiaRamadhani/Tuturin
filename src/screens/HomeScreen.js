@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { Screen, Title, Card, CardHeader, Button, Badge, ProgressBar, Brand, Icon, T } from '../components/ui.js';
 import { LEVELS, GOALS } from '../data.js';
 import { colors } from '../theme.js';
@@ -73,6 +73,8 @@ function LessonRow({ lesson, onPress }) {
 
 export default function HomeScreen({
   prefs,
+  displayName,
+  avatarUrl,
   progress,
   lessons,
   streak,
@@ -100,8 +102,14 @@ export default function HomeScreen({
         <Brand />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Badge testID="streak-text" label={`${streak} hari beruntun`} tone="yellow" icon="flame" />
-          <Pressable testID="account-button" onPress={onOpenAccount} accessibilityRole="button" accessibilityLabel="Akun">
-            <Icon name="person-circle-outline" size={34} color={colors.primary} />
+          <Pressable testID="account-button" onPress={onOpenAccount} accessibilityRole="button" accessibilityLabel="Profil">
+            {avatarUrl ? (
+              <Image source={{ uri: avatarUrl }} style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: colors.card }} />
+            ) : (
+              <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.coralSoft }}>
+                <Icon name="person-outline" size={21} color={colors.primary} />
+              </View>
+            )}
           </Pressable>
         </View>
       </View>
@@ -110,20 +118,28 @@ export default function HomeScreen({
           <T testID="sync-warning" color={colors.onYellow}>{syncWarning}</T>
         </View>
       ) : null}
-      <Title testID="home-greeting" style={{ marginTop: 20, marginBottom: 16 }}>
-        Halo! Siap latihan berbicara?
+      <Title testID="home-greeting" style={{ marginTop: 20 }}>
+        {`Halo${displayName ? `, ${displayName.split(' ')[0]}` : ''}!`}
       </Title>
+      <T color={colors.muted} style={{ marginTop: 4, marginBottom: 16 }}>Siap latihan berbicara hari ini?</T>
 
       <Card tone="coral">
-        <Badge label="MISI HARIAN" tone="white" icon="flash" />
-        <T v="h1" color="#FFFFFF" style={{ marginTop: 12 }}>
-          Belajar bersama Nala
-        </T>
-        <T color="#FFFFFF" style={{ marginTop: 6, marginBottom: 16 }} testID="daily-message">
-          {targetReached
-            ? `Target harian tercapai! Jalur belajarmu sudah ${pathCompletedCount} dari ${activePathCount} pelajaran.`
-            : `Selesaikan ${remaining} pelajaran lagi hari ini, satu langkah demi satu langkah.`}
-        </T>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1, paddingRight: 8 }}>
+            <Badge label="MISI HARIAN" tone="white" icon="flash" />
+            <T v="h1" color="#FFFFFF" style={{ marginTop: 10 }}>
+              Ayo latihan bareng Nala!
+            </T>
+            <T color="#FFFFFF" style={{ marginTop: 6, marginBottom: 12 }} testID="daily-message">
+              {targetReached
+                ? `Target hari ini tercapai. Progres jalurmu ${pathCompletedCount} dari ${activePathCount} pelajaran.`
+                : `Selesaikan ${remaining} pelajaran lagi hari ini.`}
+            </T>
+          </View>
+          <View style={{ width: 96, height: 96, borderRadius: 22, overflow: 'hidden', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+            <Image source={require('../../assets/nala-study.jpg')} resizeMode="contain" accessibilityLabel="Nala menyemangati kamu belajar" style={{ width: 96, height: 96 }} />
+          </View>
+        </View>
         <Button
           testID="start-button"
           label={nextLesson?.pathStatus === 'completed' ? 'Ulangi Pelajaran' : 'Lanjutkan Jalur'}
