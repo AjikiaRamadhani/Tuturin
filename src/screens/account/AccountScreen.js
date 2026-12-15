@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Screen, Title, Card, CardHeader, Button, Badge, Icon, T } from '../../components/ui.js';
 import { GOALS, LEVELS } from '../../data.js';
@@ -72,9 +72,11 @@ export default function AccountScreen({
     setError('');
     setAvatarBusy(true);
     try {
-      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) {
-        throw new Error('Izin akses foto belum diberikan. Izinkan Tuturin mengakses foto lalu coba lagi.');
+      if (Platform.OS !== 'web') {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+          throw new Error('Izin akses foto belum diberikan. Izinkan Tuturin mengakses foto lalu coba lagi.');
+        }
       }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],

@@ -60,7 +60,10 @@ function RouteGate() {
     }
   }, [phase, profile?.role, route, router, statusKind]);
 
-  if (phase === 'loading' && route !== 'auth-callback') {
+  // Keep the recovery screen mounted while verifyOtp establishes the session.
+  // Unmounting Stack here can reset navigation to index/home before the user
+  // gets a chance to choose a new password.
+  if (phase === 'loading' && !['auth-callback', 'set-password'].includes(route)) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" color={colors.primary} />
