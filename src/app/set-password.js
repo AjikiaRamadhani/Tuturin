@@ -44,6 +44,8 @@ export default function SetPasswordRoute() {
   const [otp, setOtp] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
@@ -138,9 +140,19 @@ export default function SetPasswordRoute() {
             {session ? (
               <>
                 <T v="label" color={colors.muted}>Kata Sandi Baru</T>
-                <TextInput testID="new-password" value={password} onChangeText={setPassword} onFocus={() => onFieldFocus('new')} onBlur={() => onFieldFocus('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} secureTextEntry autoCapitalize="none" placeholder="Minimal 8 karakter" style={fieldStyle('new')} />
+                <View style={[fieldStyle('new'), { flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingHorizontal: 0 }]}>
+                  <TextInput testID="new-password" value={password} onChangeText={setPassword} onFocus={() => onFieldFocus('new')} onBlur={() => onFieldFocus('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} secureTextEntry={!passwordVisible} autoCapitalize="none" placeholder="Minimal 8 karakter" style={{ flex: 1, paddingVertical: 14, paddingLeft: 15, fontSize: 18, fontFamily: fonts.regular, color: colors.text }} />
+                  <Pressable testID="new-password-visibility" onPress={() => setPasswordVisible((visible) => !visible)} accessibilityRole="button" accessibilityLabel={passwordVisible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} accessibilityState={{ selected: passwordVisible }} hitSlop={8} style={{ padding: 12 }}>
+                    <Icon name={passwordVisible ? 'eye-off-outline' : 'eye-outline'} color={colors.muted} />
+                  </Pressable>
+                </View>
                 <T v="label" color={colors.muted} style={{ marginTop: 16 }}>Konfirmasi Kata Sandi</T>
-                <TextInput testID="confirm-password" value={confirm} onChangeText={setConfirm} onFocus={() => onFieldFocus('confirm')} onBlur={() => onFieldFocus('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} secureTextEntry autoCapitalize="none" placeholder="Ketik ulang kata sandi" style={fieldStyle('confirm')} />
+                <View style={[fieldStyle('confirm'), { flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingHorizontal: 0 }]}>
+                  <TextInput testID="confirm-password" value={confirm} onChangeText={setConfirm} onFocus={() => onFieldFocus('confirm')} onBlur={() => onFieldFocus('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} secureTextEntry={!confirmVisible} autoCapitalize="none" placeholder="Ketik ulang kata sandi" style={{ flex: 1, paddingVertical: 14, paddingLeft: 15, fontSize: 18, fontFamily: fonts.regular, color: colors.text }} />
+                  <Pressable testID="confirm-password-visibility" onPress={() => setConfirmVisible((visible) => !visible)} accessibilityRole="button" accessibilityLabel={confirmVisible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} accessibilityState={{ selected: confirmVisible }} hitSlop={8} style={{ padding: 12 }}>
+                    <Icon name={confirmVisible ? 'eye-off-outline' : 'eye-outline'} color={colors.muted} />
+                  </Pressable>
+                </View>
                 <T v="caption" color={colors.muted} style={{ marginTop: 12 }}>Gunakan minimal 8 karakter.</T>
                 {error ? <T testID="set-password-error" color={colors.bad} style={{ marginTop: 12 }}>{error}</T> : null}
                 <View style={{ marginTop: 18 }}><Button testID="set-password-submit" label={busy ? 'Menyimpan...' : 'Simpan Kata Sandi'} disabled={busy} onPress={save} /></View>

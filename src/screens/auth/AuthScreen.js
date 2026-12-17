@@ -18,36 +18,49 @@ export function validateAuth(mode, { name, email, password }) {
 
 function Field({ label, testID, value, onChangeText, secure, placeholder, keyboardType }) {
   const [focused, setFocused] = useState(false);
+  const [visible, setVisible] = useState(false);
   return (
     <View style={{ marginBottom: 14 }}>
       <T v="label" color={colors.muted} style={{ marginBottom: 6 }}>
         {label}
       </T>
-      <TextInput
-        testID={testID}
-        value={value}
-        onChangeText={onChangeText}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        placeholder={placeholder}
-        placeholderTextColor="#8A7172"
-        selectionColor={colors.primary} cursorColor={colors.primary}
-        secureTextEntry={!!secure}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType={keyboardType}
-        style={{
-          borderWidth: 1.5,
-          borderColor: focused ? colors.primary : colors.border,
-          borderRadius: 20,
-          paddingVertical: 14,
-          paddingHorizontal: 16,
-          fontSize: 16,
-          fontFamily: fonts.regular,
-          color: colors.text,
-          backgroundColor: focused ? '#FFFFFF' : colors.surface,
-        }}
-      />
+      <View style={{
+        flexDirection: 'row', alignItems: 'center',
+        borderWidth: 1.5, borderColor: focused ? colors.primary : colors.border,
+        borderRadius: 20, backgroundColor: focused ? '#FFFFFF' : colors.surface,
+      }}>
+        <TextInput
+          testID={testID}
+          value={value}
+          onChangeText={onChangeText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholder={placeholder}
+          placeholderTextColor="#8A7172"
+          selectionColor={colors.primary} cursorColor={colors.primary}
+          secureTextEntry={!!secure && !visible}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType={keyboardType}
+          style={{
+            flex: 1, paddingVertical: 14, paddingLeft: 16, paddingRight: secure ? 4 : 16,
+            fontSize: 16, fontFamily: fonts.regular, color: colors.text,
+          }}
+        />
+        {secure ? (
+          <Pressable
+            testID={`${testID}-visibility`}
+            onPress={() => setVisible((current) => !current)}
+            accessibilityRole="button"
+            accessibilityLabel={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+            accessibilityState={{ selected: visible }}
+            hitSlop={8}
+            style={{ paddingHorizontal: 14, paddingVertical: 12 }}
+          >
+            <Icon name={visible ? 'eye-off-outline' : 'eye-outline'} size={21} color={colors.muted} />
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
