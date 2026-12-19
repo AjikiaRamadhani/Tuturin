@@ -19,6 +19,17 @@ export class AuthService extends BaseService {
     return { needsConfirmation: !data.session };
   }
 
+  async verifySignUpEmailOtp(email, token) {
+    return this.unwrap(await this.client.auth.verifyOtp({ email, token, type: 'email' }));
+  }
+
+  async resendSignUpConfirmation(email) {
+    return this.unwrap(await this.client.auth.resend({
+      type: 'signup',
+      email,
+    }));
+  }
+
   async signIn(email, password) {
     return this.unwrap(await this.client.auth.signInWithPassword({ email, password }));
   }

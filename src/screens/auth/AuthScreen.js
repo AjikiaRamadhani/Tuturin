@@ -66,19 +66,21 @@ function Field({ label, testID, value, onChangeText, secure, placeholder, keyboa
 }
 
 // Props: onSignIn(email, pw), onSignUp(email, pw, name) -> { needsConfirmation }, onReset(email)
-export default function AuthScreen({ onSignIn, onSignUp, onReset, initialMode = 'login', onBackWelcome }) {
+export default function AuthScreen({ onSignIn, onSignUp, onResendConfirmation, onSignUpConfirmationRequired, onReset, initialMode = 'login', onBackWelcome }) {
   const [mode, setMode] = useState(initialMode); // login | register | forgot
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [confirmationEmail, setConfirmationEmail] = useState('');
   const [busy, setBusy] = useState(false);
 
   const switchMode = (m) => {
     setMode(m);
     setError('');
     setInfo('');
+    setConfirmationEmail('');
   };
 
   const submit = async () => {
@@ -97,16 +99,35 @@ export default function AuthScreen({ onSignIn, onSignUp, onReset, initialMode = 
       } else if (mode === 'register') {
         const r = await onSignUp(mail, password, name.trim());
         if (r && r.needsConfirmation) {
-          setInfo('Akun dibuat. Kami mengirim email konfirmasi. Buka tautannya, lalu masuk.');
+          setInfo(`Kode konfirmasi dikirim ke ${mail}. Masukkan kode dari email untuk mengaktifkan akun.`);
+          setConfirmationEmail(mail);
           setMode('login');
           setPassword('');
+          onSignUpConfirmationRequired?.(mail);
         }
       } else {
         await onReset(mail);
         setInfo('Jika email terdaftar, kode verifikasi sudah dikirim. Periksa emailmu.');
       }
     } catch (e) {
+      if (mode === 'login' && (e.original?.code === 'email_not_confirmed' || /email belum dikonfirmasi/i.test(e.message || ''))) {
+        setConfirmationEmail(email.trim());
+      }
       setError(e.message || 'Terjadi kesalahan. Coba lagi.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resendConfirmation = async () => {
+    if (!confirmationEmail || !onResendConfirmation) return;
+    setBusy(true);
+    setError('');
+    try {
+      await onResendConfirmation(confirmationEmail);
+      setInfo(`Jika akun ${confirmationEmail} belum dikonfirmasi, tautan baru sudah dikirim.`);
+    } catch (e) {
+      setError(e.message || 'Email konfirmasi belum bisa dikirim. Coba lagi.');
     } finally {
       setBusy(false);
     }
@@ -166,6 +187,11 @@ export default function AuthScreen({ onSignIn, onSignUp, onReset, initialMode = 
           <T v="bodyBold" color={colors.primary}>
             Lupa password?
           </T>
+        </Pressable>
+      ) : null}
+      {mode === 'login' && confirmationEmail && onResendConfirmation ? (
+        <Pressable testID="auth-resend-confirmation" onPress={resendConfirmation} disabled={busy} accessibilityRole="button" style={{ padding: 12, alignItems: 'center', opacity: busy ? 0.5 : 1 }}>
+          <T v="bodyBold" color={colors.primary}>{busy ? 'Mengirim ulang...' : 'Kirim ulang konfirmasi email'}</T>
         </Pressable>
       ) : null}
       <Pressable

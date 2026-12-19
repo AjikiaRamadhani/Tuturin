@@ -18,12 +18,40 @@ Urutannya penting. Total sekitar 30 menit.
 ## 3. Pengaturan login
 Buka **Authentication**:
 - **Providers > Email**: pastikan aktif.
-  - **Confirm email**: matikan selama pengembangan dan pengujian Maestro supaya akun baru langsung bisa masuk.
-    Nyalakan lagi saat dipakai orang sungguhan. Aplikasi sudah menangani kedua keadaan.
+  - Aktifkan **Confirm email** agar akun baru hanya bisa masuk setelah pemiliknya mengonfirmasi alamat email. Pengguna cukup mengonfirmasi sekali; login selanjutnya tetap memakai email dan password seperti biasa.
 - **URL Configuration**: isi **Site URL** dengan alamat website Tuturin yang akan dipakai. Tambahkan URL berikut ke **Redirect URLs** untuk tautan undangan admin:
   - `tuturin://auth-callback` untuk APK/development build.
   - `http://localhost:8081/auth-callback` untuk website lokal (sesuaikan port jika Expo menampilkan port lain).
-  Saat mengundang dari Dashboard, arahkan tautan undangan ke `tuturin://auth-callback` jika kolom redirect tersedia. Reset kata sandi memakai kode OTP, jadi tidak memerlukan tautan callback.
+  Saat mengundang dari Dashboard, arahkan tautan undangan ke `tuturin://auth-callback` jika kolom redirect tersedia. Reset kata sandi dan konfirmasi pendaftaran memakai kode OTP, jadi tidak memerlukan tautan callback.
+- **Email Templates > Confirm signup**: set subject ke `Kode verifikasi email Tuturin`, lalu ganti seluruh isi template dengan HTML ini. Jangan sertakan `{{ .ConfirmationURL }}`; kode di email dimasukkan ke layar konfirmasi di aplikasi.
+  ```html
+  <div style="margin:0; padding:32px 12px; background-color:#F9FAFB; font-family:Arial,Helvetica,sans-serif; color:#0B1C30;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:520px; margin:0 auto; background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:24px; overflow:hidden;">
+      <tr>
+        <td style="padding:28px 32px; background-color:#BC0B3B; color:#FFFFFF;">
+          <p style="margin:0; font-size:13px; font-weight:bold; letter-spacing:2px; text-transform:uppercase;">TUTURIN</p>
+          <h1 style="margin:12px 0 0; font-size:25px; line-height:1.3;">Konfirmasi emailmu</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:30px 32px 12px;">
+          <p style="margin:0; font-size:16px; line-height:1.6;">Hai! Satu langkah lagi sebelum mulai belajar bersama Tuturin. Gunakan kode berikut untuk mengaktifkan akunmu.</p>
+          <div style="margin:24px 0; padding:20px 12px; border:1px solid #B4FFF1; border-radius:18px; background-color:#E5F8F4; text-align:center;">
+            <p style="margin:0 0 8px; color:#006B5F; font-size:12px; font-weight:bold; letter-spacing:1px; text-transform:uppercase;">Kode verifikasi</p>
+            <p style="margin:0; color:#BC0B3B; font-size:34px; line-height:1.3; font-weight:bold; letter-spacing:10px;">{{ .Token }}</p>
+          </div>
+          <p style="margin:0; color:#38485D; font-size:14px; line-height:1.6;">Masukkan kode ini di aplikasi Tuturin. Kode hanya dapat digunakan sekali.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:8px 32px 28px;">
+          <div style="padding:14px 16px; border-radius:14px; background-color:#FFEFD4; color:#795900; font-size:13px; line-height:1.5;">Kalau kamu tidak membuat akun Tuturin, abaikan email ini.</div>
+          <p style="margin:22px 0 0; color:#68788F; font-size:12px; line-height:1.5; text-align:center;">Belajar sedikit demi sedikit bersama Tuturin.</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+  ```
 - **Email Templates > Reset Password**: ubah isi email agar menampilkan kode OTP `{{ .Token }}`. Contoh template berwarna:
   ```html
   <div style="margin:0; padding:32px 12px; background-color:#F9FAFB; font-family:Arial,Helvetica,sans-serif; color:#0B1C30;">

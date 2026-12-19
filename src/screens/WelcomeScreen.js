@@ -77,11 +77,6 @@ export default function WelcomeScreen({ onLogin, onRegister }) {
         <Button testID="welcome-login" label="Masuk" iconRight="arrow-forward" onPress={onLogin} />
         <Button testID="welcome-register" label="Buat akun baru" variant="secondary" onPress={onRegister} />
       </Animated.View>
-      <Animated.View style={{ opacity: actionsOpacity }}>
-        <T v="caption" color={colors.muted} style={{ textAlign: 'center', marginTop: 18 }}>
-          Akun pelajar dan admin masuk dari sini.
-        </T>
-      </Animated.View>
     </Screen>
   );
 }

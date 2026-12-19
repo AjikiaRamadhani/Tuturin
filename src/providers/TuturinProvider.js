@@ -140,6 +140,8 @@ export function TuturinProvider({ children }) {
 
   const signIn = useCallback((email, password) => services.auth.signIn(email, password), []);
   const signUp = useCallback((email, password, name) => services.auth.signUp(email, password, name), []);
+  const verifySignUpEmailOtp = useCallback((email, token) => services.auth.verifySignUpEmailOtp(email, token), []);
+  const resendSignUpConfirmation = useCallback((email) => services.auth.resendSignUpConfirmation(email), []);
   const resetPassword = useCallback((email) => services.auth.resetPassword(email), []);
   const verifyPasswordResetOtp = useCallback((email, token) => services.auth.verifyPasswordResetOtp(email, token), []);
   const signOut = useCallback(() => services.auth.signOut(), []);
@@ -238,6 +240,8 @@ export function TuturinProvider({ children }) {
     retry,
     signIn,
     signUp,
+    verifySignUpEmailOtp,
+    resendSignUpConfirmation,
     resetPassword,
     verifyPasswordResetOtp,
     signOut,
@@ -249,7 +253,7 @@ export function TuturinProvider({ children }) {
     toggleVocabulary,
   }), [
     phase, session, user, profile, lessons, lessonsSource, progress, streak, today,
-    pathCompleted, vocabulary, syncWarning, result, retry, signIn, signUp, resetPassword, verifyPasswordResetOtp, signOut,
+    pathCompleted, vocabulary, syncWarning, result, retry, signIn, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword, verifyPasswordResetOtp, signOut,
     deleteAccount, savePreferences, updateAvatar, removeAvatar, finishLesson, toggleVocabulary,
   ]);
 

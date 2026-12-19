@@ -31,7 +31,7 @@ function RouteGate() {
       router.replace('/status?kind=config');
       return;
     }
-    if (phase === 'signedOut' && !['index', 'welcome', 'auth', 'auth-callback', 'set-password'].includes(route)) {
+    if (phase === 'signedOut' && !['index', 'welcome', 'auth', 'auth-callback', 'confirm-email', 'set-password'].includes(route)) {
       router.replace('/welcome');
       return;
     }
@@ -63,7 +63,7 @@ function RouteGate() {
   // Keep the recovery screen mounted while verifyOtp establishes the session.
   // Unmounting Stack here can reset navigation to index/home before the user
   // gets a chance to choose a new password.
-  if (phase === 'loading' && !['auth-callback', 'set-password'].includes(route)) {
+  if (phase === 'loading' && !['auth-callback', 'confirm-email', 'set-password'].includes(route)) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -99,6 +99,7 @@ function RouteGate() {
       <Stack.Screen name="admin" />
       <Stack.Screen name="welcome" />
       <Stack.Screen name="auth-callback" />
+      <Stack.Screen name="confirm-email" />
       <Stack.Screen name="set-password" />
       </Stack>
       {showBottomNav ? <BottomNav active={activeTab} /> : null}
