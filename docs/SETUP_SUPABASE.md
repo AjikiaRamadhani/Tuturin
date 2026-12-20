@@ -10,7 +10,7 @@ Urutannya penting. Total sekitar 30 menit.
    Jangan pernah memakai atau membagikan `sb_secret`/`service_role` key.
 
 ## 2. Buat tabel, aturan akses, dan data awal
-1. Buka **SQL Editor > New query**. Tempel seluruh isi `supabase/schema.sql`, klik **Run**.
+1. Untuk setup baru, buka **SQL Editor > New query**. Tempel seluruh isi `supabase/schema.sql`, klik **Run**. Untuk proyek yang sudah berjalan, jalankan isi `supabase/migrations/20261220000000_add_ai_lesson_content.sql` agar kolom konten dan RPC penyimpanan ikut diperbarui.
 2. Query baru lagi, tempel seluruh isi `supabase/seed.sql`, klik **Run**. Ini memasukkan 18 pelajaran dengan 108 frasa latihan.
 3. Cek di **Table Editor**: ada tabel `profiles`, `lessons` (18 baris), `lesson_steps` (108 baris), `lesson_results`, `streaks`, `saved_vocab`, serta bucket Storage `avatars`.
    File schema dan seed aman dijalankan ulang untuk memperbarui proyek yang sudah ada.
@@ -118,9 +118,27 @@ Dashboard memeriksa role dari Supabase dan database tetap menolak perubahan yang
 
 ### Yang bisa dilakukan admin
 - **Pelajaran:** tambah, edit langkah, terbitkan atau sembunyikan (draf), hapus. Pelajar langsung melihat perubahan saat membuka aplikasi lagi, tanpa APK baru.
+  Admin juga dapat meminta AI membuat satu paket pelajaran: AI memilih topik, level, dan tujuan dengan melihat daftar materi saat ini, lalu menyiapkan penjelasan, kosakata, dialog, tujuan belajar, dan 6 langkah latihan. Hasil selalu masuk ke formulir sebagai draf; admin perlu memeriksa/mengeditnya lalu menyimpan sebelum menerbitkan.
   Jalur pelajar mengurutkan materi menurut tujuan, level, dan `sort_order`; materi berikutnya terbuka setelah pelajaran sebelumnya diselesaikan.
 - **Pengguna:** lihat daftar, jumlah pelajaran selesai dan hari terakhir, ubah peran pelajar/admin, nonaktifkan atau aktifkan akun.
   Admin terakhir tidak bisa diturunkan, dinonaktifkan, atau menghapus akunnya (dijaga di database).
+
+### Menyiapkan generator materi AI
+Generator memakai Gemini API dari Supabase Edge Function. Kunci Gemini hanya disimpan sebagai secret fungsi, bukan di `config.js` atau APK.
+
+1. Pastikan perubahan SQL di bagian 2 sudah dijalankan.
+2. Buat API key di Google AI Studio, lalu tambahkan di **Edge Functions > Secrets**:
+   - `GEMINI_API_KEY`: API key dari Google AI Studio.
+   - `GEMINI_MODEL` (opsional): model yang tersedia untuk project. Default kode adalah `gemini-3.8-flash`.
+   Ketersediaan kuota gratis bergantung pada kelayakan project Google AI Studio. Kalau Gemini menolak akses free tier, fungsi tidak bisa membuat materi sampai project mendapat akses API yang sesuai.
+3. Setelah secret disimpan, perbarui fungsi yang sudah ada. Di **Edge Functions > generate-lesson > Code**, ganti isinya dengan `supabase/functions/generate-lesson/index.ts`, lalu klik **Deploy updates**. Kalau memakai CLI:
+   ```bash
+   npx supabase functions deploy generate-lesson
+   ```
+   Verifikasi JWT tetap aktif. Jangan menaruh nilai key di file yang dikomit atau membagikan screenshot-nya.
+4. Masuk ke Tuturin memakai akun admin aktif dan buka tab **Pelajaran**. Tekan **Buat paket materi dengan AI**, tinjau seluruh isinya, lalu pilih **Simpan sebagai draf**. Terbitkan dari daftar pelajaran setelah kontennya siap.
+
+Setiap pemanggilan mengirim daftar materi ke AI agar pemilihan topik menghindari duplikasi. Jika tombol gagal, cek Edge Function logs, secret `GEMINI_API_KEY`, status akses/kuota/model Google AI Studio, serta role admin akun.
 
 ## 7. Membuat APK
 Jalankan `npx eas-cli@latest build --platform android --profile preview`. Pasang APK terbaru agar route callback undangan/reset tersedia. Pastikan `config.js` sudah terisi sebelum build,
@@ -141,7 +159,7 @@ karena nilainya ikut tertanam di APK.
 - Gratis tidak ada backup otomatis yang bisa dipulihkan sendiri. Untuk data penting, ekspor berkala atau upgrade.
 - Untuk rilis ke Play Store masih perlu: halaman kebijakan privasi (aplikasi menyimpan email dan progres), formulir Data safety,
   dan tanda tangan rilis. Fitur hapus akun di dalam aplikasi sudah ada karena Play Store mensyaratkannya.
-- Nala masih skrip, bukan AI sungguhan.
+- AI saat ini dipakai untuk menyusun draf materi admin. Latihan percakapan dan respons Nala di sesi belajar masih berbasis skrip.
 
 ## Uji aturan akses
 `supabase/tests/rls_test.sql` menguji aturan akses tabel dan Storage, termasuk pembatasan folder avatar serta akun nonaktif. Butuh Postgres lokal dengan tiruan Supabase:

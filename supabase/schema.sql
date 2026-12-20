@@ -26,11 +26,19 @@ create table if not exists public.lessons (
   title       text not null check (length(trim(title)) > 0),
   minutes     int  not null default 4 check (minutes between 1 and 60),
   objectives  text[] not null check (array_length(objectives, 1) between 1 and 5),
+  content     jsonb not null default '{}'::jsonb,
   published   boolean not null default false,
   sort_order  int  not null default 0,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+
+alter table public.lessons add column if not exists content jsonb not null default '{}'::jsonb;
+
+update public.lessons
+set content = (content #>> '{}')::jsonb
+where jsonb_typeof(content) = 'string'
+  and (content #>> '{}') like '{%';
 
 create table if not exists public.lesson_steps (
   lesson_id text not null references public.lessons (id) on delete cascade,
@@ -207,7 +215,7 @@ revoke all on all tables in schema public from anon;
 -- ============ RPC ============
 
 -- Admin menyimpan pelajaran beserta langkahnya dalam satu transaksi.
--- p: { id, level, goal, title, minutes, objectives: [..], published, sort_order, steps: [{en, id}] }
+-- p: { id, level, goal, title, minutes, objectives: [..], content: {...}, published, sort_order, steps: [{en, id}] }
 create or replace function public.save_lesson(p jsonb) returns text
 language plpgsql security definer set search_path = public as $$
 declare
@@ -222,13 +230,15 @@ begin
     raise exception 'Pelajaran harus punya minimal satu langkah';
   end if;
 
-  insert into public.lessons (id, level, goal, title, minutes, objectives, published, sort_order)
+  insert into public.lessons (id, level, goal, title, minutes, objectives, content, published, sort_order)
   values (lid, p ->> 'level', p ->> 'goal', p ->> 'title', coalesce((p ->> 'minutes')::int, 4),
           array(select jsonb_array_elements_text(p -> 'objectives')),
+          case when jsonb_typeof(p -> 'content') = 'string' then (p ->> 'content')::jsonb
+               else coalesce(p -> 'content', '{}'::jsonb) end,
           coalesce((p ->> 'published')::boolean, false), coalesce((p ->> 'sort_order')::int, 0))
   on conflict (id) do update set
     level = excluded.level, goal = excluded.goal, title = excluded.title, minutes = excluded.minutes,
-    objectives = excluded.objectives, published = excluded.published, sort_order = excluded.sort_order;
+    objectives = excluded.objectives, content = excluded.content, published = excluded.published, sort_order = excluded.sort_order;
 
   delete from public.lesson_steps where lesson_id = lid;
   for step in select * from jsonb_array_elements(p -> 'steps') loop

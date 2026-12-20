@@ -22,3 +22,4 @@ if (supabase) {
     else supabase.auth.stopAutoRefresh();
   });
 }
+

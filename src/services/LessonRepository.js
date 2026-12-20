@@ -4,6 +4,19 @@ import { LESSONS } from '../data.js';
 
 const CACHE_KEY = 'tuturin:lessons-cache:v3';
 
+function mapContent(value) {
+  if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    } catch {
+      // Keep an empty content object for malformed legacy rows.
+    }
+  }
+  return {};
+}
+
 function mapLesson(row) {
   const steps = [...(row.lesson_steps || [])]
     .sort((a, b) => a.position - b.position)
@@ -16,6 +29,7 @@ function mapLesson(row) {
     title: row.title,
     minutes: row.minutes,
     objectives: row.objectives || [],
+    content: mapContent(row.content),
     sortOrder: row.sort_order,
     steps,
   };
@@ -25,13 +39,19 @@ export class LessonRepository extends BaseService {
   async listAll() {
     const rows = this.unwrap(await this.client
       .from('lessons')
-      .select('id, level, goal, title, minutes, objectives, sort_order, published, lesson_steps(position, en, id_text)')
+      .select('id, level, goal, title, minutes, objectives, content, sort_order, published, lesson_steps(position, en, id_text)')
       .order('sort_order', { ascending: true }));
     return (rows || []).map((row) => ({ ...mapLesson(row), published: row.published }));
   }
 
   async save(lesson) {
     this.unwrap(await this.client.rpc('save_lesson', { p: lesson }));
+  }
+
+  async generateDraft(focus = '') {
+    return this.unwrap(await this.client.functions.invoke('generate-lesson', {
+      body: { focus },
+    }));
   }
 
   async remove(id) {
@@ -42,7 +62,7 @@ export class LessonRepository extends BaseService {
     try {
       const rows = this.unwrap(await this.client
         .from('lessons')
-        .select('id, level, goal, title, minutes, objectives, sort_order, lesson_steps(position, en, id_text)')
+        .select('id, level, goal, title, minutes, objectives, content, sort_order, lesson_steps(position, en, id_text)')
         .eq('published', true)
         .order('sort_order', { ascending: true }));
 
