@@ -73,6 +73,7 @@ function LessonRow({ lesson, onPress }) {
 
 export default function HomeScreen({
   prefs,
+  goals = GOALS,
   displayName,
   avatarUrl,
   progress,
@@ -87,7 +88,7 @@ export default function HomeScreen({
   syncWarning,
 }) {
   const levelLabel = (LEVELS.find((l) => l.id === prefs.level) || {}).label || '-';
-  const goalLabel = (GOALS.find((g) => g.id === prefs.goal) || {}).label || '-';
+  const goalLabel = (goals.find((g) => g.id === prefs.goal) || GOALS.find((g) => g.id === prefs.goal) || {}).label || '-';
   const doneCount = progress.completed.length;
   const remaining = Math.max(0, prefs.target - doneCount);
   const pct = prefs.target > 0 ? Math.min(1, doneCount / prefs.target) : 0;

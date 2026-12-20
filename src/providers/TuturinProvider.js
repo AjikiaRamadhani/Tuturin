@@ -9,6 +9,7 @@ import {
   normalizeProgress,
 } from '../domain/logic.js';
 import { services } from '../services/index.js';
+import { GOALS } from '../data.js';
 
 const TuturinContext = createContext(null);
 
@@ -22,6 +23,7 @@ export function TuturinProvider({ children }) {
   const [phase, setPhase] = useState(isConfigured() ? 'loading' : 'config');
   const [profile, setProfile] = useState(null);
   const [lessons, setLessons] = useState([]);
+  const [goals, setGoals] = useState(GOALS.map((goal, index) => ({ ...goal, active: true, sortOrder: index + 1 })));
   const [lessonsSource, setLessonsSource] = useState('bundled');
   const [progress, setProgress] = useState(() => normalizeProgress(null, dateKey()));
   const [pathCompleted, setPathCompleted] = useState([]);
@@ -51,6 +53,7 @@ export function TuturinProvider({ children }) {
       if (!nextSession) {
         setProfile(null);
         setLessons([]);
+        setGoals(GOALS.map((goal, index) => ({ ...goal, active: true, sortOrder: index + 1 })));
         setProgress(normalizeProgress(null, dateKey()));
         setPathCompleted([]);
         setStreak({ last: null, count: 0 });
@@ -99,8 +102,9 @@ export function TuturinProvider({ children }) {
           return;
         }
 
-        const [lessonData, completedIds, pathCompletedIds, nextStreakValue, nextVocabulary] = await Promise.all([
+        const [lessonData, activeGoals, completedIds, pathCompletedIds, nextStreakValue, nextVocabulary] = await Promise.all([
           services.lessons.listPublished(),
+          services.goals.listActive().catch(() => GOALS.map((goal, index) => ({ ...goal, active: true, sortOrder: index + 1 }))),
           services.progress.listCompleted(userId, today),
           services.progress.listAllCompleted(userId),
           services.progress.getStreak(userId),
@@ -109,6 +113,7 @@ export function TuturinProvider({ children }) {
         if (!mounted) return;
 
         setLessons(lessonData.lessons);
+        setGoals(activeGoals.length ? activeGoals : GOALS.map((goal, index) => ({ ...goal, active: true, sortOrder: index + 1 })));
         setLessonsSource(lessonData.source);
         setProgress({ date: today, completed: completedIds });
         setPathCompleted(pathCompletedIds);
@@ -137,6 +142,11 @@ export function TuturinProvider({ children }) {
     setSyncWarning('');
     setReloadToken((value) => value + 1);
   }, [userId]);
+
+  const refreshGoals = useCallback(async () => {
+    const activeGoals = await services.goals.listActive();
+    setGoals(activeGoals.length ? activeGoals : GOALS.map((goal, index) => ({ ...goal, active: true, sortOrder: index + 1 })));
+  }, []);
 
   const signIn = useCallback((email, password) => services.auth.signIn(email, password), []);
   const signUp = useCallback((email, password, name) => services.auth.signUp(email, password, name), []);
@@ -195,7 +205,13 @@ export function TuturinProvider({ children }) {
     setSyncWarning('');
 
     try {
-      await services.progress.saveLessonResult(user.id, lessonId, today, score, elapsed);
+      const stepScores = (lessonResult.stepScores || []).map((item, index) => ({
+        position: index,
+        en: String(item.en || ''),
+        id: String(item.id || ''),
+        score: Number.isFinite(item.score) ? Math.max(0, Math.min(100, Math.round(item.score))) : 0,
+      })).filter((item) => item.en && item.id);
+      await services.progress.saveLessonResult(user.id, lessonId, today, score, elapsed, stepScores);
       await services.progress.saveStreak(user.id, nextStreakValue);
     } catch {
       setSyncWarning('Pelajaran selesai, tetapi progres belum tersinkron ke server. Periksa koneksi lalu coba lagi.');
@@ -229,6 +245,8 @@ export function TuturinProvider({ children }) {
       ? { level: profile.level, goal: profile.goal, target: profile.target }
       : null,
     lessons,
+    goals,
+    refreshGoals,
     lessonsSource,
     progress: normalizeProgress(progress, today),
     pathCompleted,
@@ -252,9 +270,9 @@ export function TuturinProvider({ children }) {
     finishLesson,
     toggleVocabulary,
   }), [
-    phase, session, user, profile, lessons, lessonsSource, progress, streak, today,
+    phase, session, user, profile, lessons, goals, lessonsSource, progress, streak, today,
     pathCompleted, vocabulary, syncWarning, result, retry, signIn, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword, verifyPasswordResetOtp, signOut,
-    deleteAccount, savePreferences, updateAvatar, removeAvatar, finishLesson, toggleVocabulary,
+    deleteAccount, savePreferences, updateAvatar, removeAvatar, finishLesson, toggleVocabulary, refreshGoals,
   ]);
 
   return <TuturinContext.Provider value={value}>{children}</TuturinContext.Provider>;

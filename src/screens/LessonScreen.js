@@ -337,7 +337,13 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
   const handleContinue = () => {
     if (isLastStep) {
       const seconds = Math.round((Date.now() - (startedAt.current || Date.now())) / 1000);
-      onFinish({ bests, transcript, seconds });
+      const stepScores = steps.map((item, index) => ({
+        position: index,
+        en: item.en,
+        id: item.id,
+        score: Number.isFinite(bests[index]) ? bests[index] : 0,
+      }));
+      onFinish({ bests, stepScores, transcript, seconds });
       return;
     }
     const nextIndex = stepIndex + 1;

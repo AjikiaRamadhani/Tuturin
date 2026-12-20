@@ -16,9 +16,9 @@ export class ProgressRepository extends BaseService {
     return [...new Set((rows || []).map((row) => row.lesson_id))];
   }
 
-  async saveLessonResult(userId, lessonId, day, mastery, seconds) {
+  async saveLessonResult(userId, lessonId, day, mastery, seconds, stepScores = []) {
     this.unwrap(await this.client.from('lesson_results').upsert(
-      { user_id: userId, lesson_id: lessonId, day, mastery, seconds },
+      { user_id: userId, lesson_id: lessonId, day, mastery, seconds, step_scores: stepScores },
       { onConflict: 'user_id,lesson_id,day' }
     ));
   }

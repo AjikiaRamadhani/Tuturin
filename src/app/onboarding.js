@@ -4,7 +4,7 @@ import OnboardingScreen from '../screens/OnboardingScreen.js';
 import { useTuturin } from '../providers/TuturinProvider.js';
 
 export default function OnboardingRoute() {
-  const { preferences, savePreferences } = useTuturin();
+  const { preferences, goals, savePreferences } = useTuturin();
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -24,6 +24,7 @@ export default function OnboardingRoute() {
   return (
     <OnboardingScreen
       initial={preferences}
+      goals={goals}
       onSave={save}
       onCancel={() => router.back()}
       saveError={error}

@@ -4,8 +4,8 @@ import { Screen, Title, Card, Badge, Icon, ProgressBar, T } from '../components/
 import { GOALS, LEVELS } from '../data.js';
 import { colors } from '../theme.js';
 
-export default function TrainingScreen({ lessons, progress, onOpenLesson }) {
-  const goal = GOALS.find((item) => lessons[0]?.goal === item.id);
+export default function TrainingScreen({ lessons, progress, goals = GOALS, onOpenLesson }) {
+  const goal = goals.find((item) => lessons[0]?.goal === item.id) || GOALS.find((item) => lessons[0]?.goal === item.id);
   const activeLessons = lessons.filter((lesson) => lesson.pathStatus !== 'skipped');
   const doneCount = activeLessons.filter((lesson) => lesson.pathStatus === 'completed').length;
   const percent = activeLessons.length ? doneCount / activeLessons.length : 0;

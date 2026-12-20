@@ -13,7 +13,7 @@ const GOAL_ICONS = {
 
 const ROW = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 };
 
-export default function OnboardingScreen({ initial, onSave, onCancel, saveError = '', saving = false }) {
+export default function OnboardingScreen({ initial, goals = GOALS, onSave, onCancel, saveError = '', saving = false }) {
   const [level, setLevel] = useState(initial ? initial.level : null);
   const [goal, setGoal] = useState(initial ? initial.goal : null);
   const [target, setTarget] = useState(initial ? initial.target : null);
@@ -53,12 +53,12 @@ export default function OnboardingScreen({ initial, onSave, onCancel, saveError 
       <Card>
         <CardHeader icon="locate-outline" title="Tujuan belajar" subtitle="Apa fokus utama latihanmu?" />
         <View style={ROW}>
-          {GOALS.map((g) => (
+          {goals.map((g) => (
             <Chip
               key={g.id}
               testID={`goal-${g.id}`}
               label={g.label}
-              icon={GOAL_ICONS[g.id]}
+              icon={g.icon || GOAL_ICONS[g.id] || 'flag-outline'}
               selected={goal === g.id}
               onPress={() => setGoal(g.id)}
             />

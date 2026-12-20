@@ -56,6 +56,7 @@ create table if not exists public.lesson_results (
   day        date not null,
   mastery    int  not null check (mastery between 0 and 100),
   seconds    int  not null check (seconds >= 0),
+  step_scores jsonb not null default '[]'::jsonb check (jsonb_typeof(step_scores) = 'array'),
   created_at timestamptz not null default now(),
   primary key (user_id, lesson_id, day)
 );
@@ -66,6 +67,8 @@ create table if not exists public.streaks (
   count    int not null default 0 check (count >= 0)
 );
 
+alter table public.lesson_results add column if not exists step_scores jsonb not null default '[]'::jsonb;
+
 create table if not exists public.saved_vocab (
   user_id    uuid not null references auth.users (id) on delete cascade,
   en         text not null,
@@ -73,6 +76,26 @@ create table if not exists public.saved_vocab (
   created_at timestamptz not null default now(),
   primary key (user_id, en)
 );
+
+create table if not exists public.learning_goals (
+  id text primary key check (id ~ '^[a-z0-9-]+$'),
+  label text not null check (length(trim(label)) between 2 and 60),
+  icon text not null default 'flag-outline',
+  active boolean not null default true,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+insert into public.learning_goals (id, label, icon, sort_order) values
+  ('percakapan', 'Percakapan harian', 'chatbubble-ellipses-outline', 1),
+  ('karier', 'Karier', 'briefcase-outline', 2),
+  ('perjalanan', 'Perjalanan', 'airplane-outline', 3),
+  ('ujian', 'Ujian', 'school-outline', 4)
+on conflict (id) do nothing;
+
+alter table public.profiles drop constraint if exists profiles_goal_check;
+alter table public.lessons drop constraint if exists lessons_goal_check;
 
 -- Foto profil privat; setiap akun hanya dapat membaca dan mengelola foldernya sendiri.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -137,6 +160,12 @@ drop trigger if exists touch_lesson_trg on public.lessons;
 create trigger touch_lesson_trg before update on public.lessons
   for each row execute function public.touch_lesson();
 
+create or replace function public.touch_learning_goal() returns trigger
+language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
+drop trigger if exists touch_learning_goal_trg on public.learning_goals;
+create trigger touch_learning_goal_trg before update on public.learning_goals
+  for each row execute function public.touch_learning_goal();
+
 -- ============ Aturan akses (Row Level Security) ============
 
 alter table public.profiles       enable row level security;
@@ -145,6 +174,7 @@ alter table public.lesson_steps   enable row level security;
 alter table public.lesson_results enable row level security;
 alter table public.streaks        enable row level security;
 alter table public.saved_vocab    enable row level security;
+alter table public.learning_goals enable row level security;
 
 drop policy if exists profiles_select on public.profiles;
 create policy profiles_select on public.profiles for select to authenticated
@@ -190,6 +220,16 @@ drop policy if exists vocab_own on public.saved_vocab;
 create policy vocab_own on public.saved_vocab for all to authenticated
   using (user_id = auth.uid() and public.is_active()) with check (user_id = auth.uid() and public.is_active());
 
+drop policy if exists learning_goals_read on public.learning_goals;
+create policy learning_goals_read on public.learning_goals for select to authenticated
+  using (active or public.is_admin());
+drop policy if exists learning_goals_admin_insert on public.learning_goals;
+create policy learning_goals_admin_insert on public.learning_goals for insert to authenticated
+  with check (public.is_admin());
+drop policy if exists learning_goals_admin_update on public.learning_goals;
+create policy learning_goals_admin_update on public.learning_goals for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
 drop policy if exists avatars_public_read on storage.objects;
 drop policy if exists avatars_read_own on storage.objects;
 create policy avatars_read_own on storage.objects for select to authenticated
@@ -210,6 +250,8 @@ create policy avatars_delete_own on storage.objects for delete to authenticated
 
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke delete on public.learning_goals from authenticated;
+grant select, insert, update on public.learning_goals to authenticated;
 revoke all on all tables in schema public from anon;
 
 -- ============ RPC ============
@@ -249,6 +291,100 @@ begin
   return lid;
 end $$;
 
+create or replace function public.swap_lesson_order(p_first text, p_second text) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  first_row public.lessons%rowtype;
+  second_row public.lessons%rowtype;
+begin
+  if not public.is_admin() then
+    raise exception 'Hanya admin yang boleh mengatur urutan pelajaran';
+  end if;
+  select * into first_row from public.lessons where id = p_first for update;
+  select * into second_row from public.lessons where id = p_second for update;
+  if first_row.id is null or second_row.id is null then
+    raise exception 'Pelajaran tidak ditemukan';
+  end if;
+  if first_row.goal <> second_row.goal or first_row.level <> second_row.level then
+    raise exception 'Urutan hanya bisa diubah dalam tujuan dan level yang sama';
+  end if;
+  update public.lessons set sort_order = case
+    when id = p_first then second_row.sort_order
+    when id = p_second then first_row.sort_order
+  end
+  where id in (p_first, p_second);
+end $$;
+
+create or replace function public.admin_learning_summary() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Hanya admin yang boleh melihat ringkasan belajar';
+  end if;
+
+  return jsonb_build_object(
+    'totals', (
+      select jsonb_build_object(
+        'learners', count(*) filter (where role = 'learner'),
+        'active_learners', count(*) filter (where role = 'learner' and active),
+        'published_lessons', (select count(*) from public.lessons where published),
+        'draft_lessons', (select count(*) from public.lessons where not published),
+        'completion_records', (select count(*) from public.lesson_results),
+        'average_mastery', (select round(avg(mastery)::numeric, 0) from public.lesson_results)
+      ) from public.profiles
+    ),
+    'learners', (
+      select coalesce(jsonb_agg(to_jsonb(summary)), '[]'::jsonb)
+      from (
+        select p.id, p.display_name, p.active,
+          count(distinct r.lesson_id)::int as completed_lessons,
+          count(r.user_id)::int as completion_records,
+          round(avg(r.mastery)::numeric, 0) as average_mastery,
+          max(r.day) as last_active
+        from public.profiles p
+        left join public.lesson_results r on r.user_id = p.id
+        where p.role = 'learner'
+        group by p.id, p.display_name, p.active
+        order by max(r.day) desc nulls last, p.display_name
+        limit 20
+      ) summary
+    ),
+    'lessons_to_review', (
+      select coalesce(jsonb_agg(to_jsonb(summary)), '[]'::jsonb)
+      from (
+        select l.id, l.title, l.level, l.goal,
+          count(r.user_id)::int as completion_records,
+          round(avg(r.mastery)::numeric, 0) as average_mastery,
+          max(r.day) as last_completed
+        from public.lessons l
+        join public.lesson_results r on r.lesson_id = l.id
+        group by l.id, l.title, l.level, l.goal
+        order by avg(r.mastery) asc, count(r.user_id) desc
+        limit 10
+      ) summary
+    ),
+    'questions_to_review', (
+      select coalesce(jsonb_agg(to_jsonb(summary)), '[]'::jsonb)
+      from (
+        select l.id as lesson_id, l.title as lesson_title, (scores.item ->> 'position')::int as position,
+          scores.item ->> 'en' as en, scores.item ->> 'id' as id_text,
+          count(*)::int as responses,
+          round(avg((scores.item ->> 'score')::numeric), 0) as average_score
+        from public.lesson_results r
+        cross join lateral jsonb_array_elements(r.step_scores) as scores(item)
+        join public.lessons l on l.id = r.lesson_id
+        where jsonb_typeof(scores.item) = 'object'
+          and scores.item ? 'position' and scores.item ? 'score'
+          and scores.item ? 'en' and scores.item ? 'id'
+        group by l.id, l.title, (scores.item ->> 'position')::int, scores.item ->> 'en', scores.item ->> 'id'
+        having count(*) >= 2
+        order by avg((scores.item ->> 'score')::numeric) asc, count(*) desc
+        limit 12
+      ) summary
+    )
+  );
+end $$;
+
 -- Pengguna menghapus akunnya sendiri beserta semua datanya.
 create or replace function public.delete_my_account() returns void
 language plpgsql security definer set search_path = public, auth as $$
@@ -263,6 +399,10 @@ begin
 end $$;
 
 revoke all on function public.save_lesson(jsonb) from public, anon;
+revoke all on function public.swap_lesson_order(text, text) from public, anon;
+revoke all on function public.admin_learning_summary() from public, anon;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.save_lesson(jsonb) to authenticated;
+grant execute on function public.swap_lesson_order(text, text) to authenticated;
+grant execute on function public.admin_learning_summary() to authenticated;
 grant execute on function public.delete_my_account() to authenticated;

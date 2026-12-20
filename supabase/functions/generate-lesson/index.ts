@@ -13,12 +13,12 @@ function json(body: unknown, status = 200) {
   });
 }
 
-function validLesson(value: unknown) {
+function validLesson(value: unknown, goalIds: string[]) {
   if (!value || typeof value !== 'object') return false;
   const lesson = value as Record<string, unknown>;
   const content = lesson.content as Record<string, unknown> | undefined;
   return ['pemula', 'menengah', 'mahir'].includes(String(lesson.level))
-    && ['percakapan', 'karier', 'perjalanan', 'ujian'].includes(String(lesson.goal))
+    && goalIds.includes(String(lesson.goal))
     && typeof lesson.title === 'string'
     && Array.isArray(lesson.objectives) && lesson.objectives.length >= 1 && lesson.objectives.length <= 5
     && Array.isArray(lesson.steps) && lesson.steps.length >= 6 && lesson.steps.length <= 8
@@ -63,16 +63,20 @@ Deno.serve(async (request) => {
     return json({ error: 'Permintaan tidak valid.' }, 400);
   }
 
-  const { data: existing, error: lessonsError } = await supabase
-    .from('lessons').select('id, title, level, goal, objectives').order('sort_order');
+  const [{ data: existing, error: lessonsError }, { data: goals, error: goalsError }] = await Promise.all([
+    supabase.from('lessons').select('id, title, level, goal, objectives').order('sort_order'),
+    supabase.from('learning_goals').select('id, label').eq('active', true).order('sort_order'),
+  ]);
   if (lessonsError) return json({ error: 'Daftar materi tidak bisa dibaca.' }, 500);
+  if (goalsError || !goals?.length) return json({ error: 'Daftar tujuan belajar aktif tidak tersedia.' }, 500);
+  const goalIds = goals.map((goal: { id: string }) => goal.id);
 
   const prompt = `Buat satu pelajaran bahasa Inggris yang utuh untuk aplikasi Tuturin berbahasa Indonesia.
-Pilih sendiri topik, level (pemula/menengah/mahir), dan tujuan (percakapan/karier/perjalanan/ujian) yang paling mengisi celah kurikulum. Hindari pengulangan judul, tema, dan frasa dari materi yang sudah ada.
+Pilih sendiri topik, level (pemula/menengah/mahir), dan satu tujuan dari daftar tujuan aktif berikut yang paling mengisi celah kurikulum: ${JSON.stringify(goals)}. Gunakan nilai id persis dari daftar. Hindari pengulangan judul, tema, dan frasa dari materi yang sudah ada.
 ${focus ? `Permintaan fokus admin (jadikan preferensi, tetap jaga kualitas dan hindari duplikasi): ${focus}` : ''}
 Materi saat ini: ${JSON.stringify(existing || [])}
 Balas hanya JSON dengan bentuk tepat berikut:
-{"level":"pemula|menengah|mahir","goal":"percakapan|karier|perjalanan|ujian","title":"judul Indonesia","minutes":6,"objectives":["tujuan yang terukur"],"content":{"explanation":"penjelasan singkat bahasa Indonesia, maksimal 3 kalimat","vocabulary":[{"word":"English word/phrase","meaning":"arti Indonesia","example":"contoh kalimat Inggris"}],"dialogue":[{"speaker":"A","en":"English line","id":"terjemahan Indonesia"}]},"steps":[{"en":"kalimat latihan Inggris","id":"terjemahan Indonesia"}]}
+{"level":"pemula|menengah|mahir","goal":"id tujuan aktif persis dari daftar di atas","title":"judul Indonesia","minutes":6,"objectives":["tujuan yang terukur"],"content":{"explanation":"penjelasan singkat bahasa Indonesia, maksimal 3 kalimat","vocabulary":[{"word":"English word/phrase","meaning":"arti Indonesia","example":"contoh kalimat Inggris"}],"dialogue":[{"speaker":"A","en":"English line","id":"terjemahan Indonesia"}]},"steps":[{"en":"kalimat latihan Inggris","id":"terjemahan Indonesia"}]}
 Buat 4-6 tujuan, 5 kosakata, dialog 4-6 giliran, dan 6 langkah latihan. Pastikan bahasa Inggris alami, terjemahan tepat, variasi kalimat sesuai level, semua kalimat latihan berbeda, dan dialog sesuai topik. Jangan masukkan markdown atau properti lain.`;
 
   const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.8-flash';
@@ -103,7 +107,7 @@ Buat 4-6 tujuan, 5 kosakata, dialog 4-6 giliran, dan 6 langkah latihan. Pastikan
   } catch {
     return json({ error: 'AI memberi format materi yang belum bisa dibaca. Coba lagi.' }, 502);
   }
-  if (!validLesson(lesson)) return json({ error: 'Struktur materi dari AI belum lengkap. Coba buat ulang.' }, 502);
+  if (!validLesson(lesson, goalIds)) return json({ error: 'Struktur materi dari AI belum lengkap. Coba buat ulang.' }, 502);
 
   return json({ lesson });
 });

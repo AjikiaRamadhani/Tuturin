@@ -4,10 +4,10 @@ import { Screen, Title, Card, CardHeader, Button, Badge, Icon, T } from '../comp
 import { LEVELS, GOALS, TUTOR_NAME } from '../data.js';
 import { colors } from '../theme.js';
 
-export default function PlanScreen({ prefs, lessons, onContinue }) {
+export default function PlanScreen({ prefs, goals = GOALS, lessons, onContinue }) {
   if (!prefs) return null;
   const levelLabel = (LEVELS.find((l) => l.id === prefs.level) || {}).label || '-';
-  const goalLabel = (GOALS.find((g) => g.id === prefs.goal) || {}).label || '-';
+  const goalLabel = (goals.find((g) => g.id === prefs.goal) || GOALS.find((g) => g.id === prefs.goal) || {}).label || '-';
   const recommended = lessons.find((l) => l.recommended) || lessons[0];
 
   return (

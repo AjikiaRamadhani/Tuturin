@@ -36,6 +36,7 @@ function PreferenceRow({ label, value, onPress, testID }) {
 export default function AccountScreen({
   profile,
   preferences,
+  goals = GOALS,
   progress,
   streak,
   vocabCount,
@@ -55,7 +56,7 @@ export default function AccountScreen({
   const [confirmAvatarRemoval, setConfirmAvatarRemoval] = useState(false);
   const isAdmin = profile.role === 'admin';
   const levelLabel = LEVELS.find((item) => item.id === preferences?.level)?.label || 'Belum diatur';
-  const goalLabel = GOALS.find((item) => item.id === preferences?.goal)?.label || 'Belum diatur';
+  const goalLabel = goals.find((item) => item.id === preferences?.goal)?.label || GOALS.find((item) => item.id === preferences?.goal)?.label || 'Belum diatur';
 
   const run = async (fn) => {
     setBusy(true);

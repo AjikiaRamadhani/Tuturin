@@ -48,6 +48,10 @@ export class LessonRepository extends BaseService {
     this.unwrap(await this.client.rpc('save_lesson', { p: lesson }));
   }
 
+  async swapOrder(firstId, secondId) {
+    this.unwrap(await this.client.rpc('swap_lesson_order', { p_first: firstId, p_second: secondId }));
+  }
+
   async generateDraft(focus = '') {
     return this.unwrap(await this.client.functions.invoke('generate-lesson', {
       body: { focus },
