@@ -15,7 +15,7 @@
       }
     },
     "android": {
-      "package": "com.nullpointer.tuturin",
+      "package": "com.ti23a2.Tuturin",
       "adaptiveIcon": {
         "backgroundColor": "#FB4455",
         "foregroundImage": "./assets/android-icon-foreground.png",
