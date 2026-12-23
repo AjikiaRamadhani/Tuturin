@@ -45,6 +45,8 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [focusedInput, setFocusedInput] = useState('');
+  const [lessonLevelFilter, setLessonLevelFilter] = useState('all');
+  const [lessonGoalFilter, setLessonGoalFilter] = useState('all');
 
   const refresh = useCallback(async () => {
     setBusy(true);
@@ -93,7 +95,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
   const saveGoal = async () => {
     const id = goalId.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (!/^[a-z0-9-]{2,40}$/.test(id) || goalLabel.trim().length < 2 || goalLabel.trim().length > 60) {
-      setError('ID harus 2–40 karakter berupa huruf kecil/angka/tanda hubung. Nama tujuan 2–60 karakter.');
+      setError('ID harus 2Ã¢â‚¬â€œ40 karakter berupa huruf kecil/angka/tanda hubung. Nama tujuan 2Ã¢â‚¬â€œ60 karakter.');
       return;
     }
     setBusy(true);
@@ -189,7 +191,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
       .filter((parts) => parts.length >= 3 && parts[0] && parts[1] && parts[2])
       .map(([speaker, en, id]) => ({ speaker, en, id }));
     if (!title.trim() || !/^[a-z0-9-]+$/.test(lessonId) || !parsedObjectives.length || !parsedSteps.length) {
-      setError('Isi judul, ID berupa huruf kecil/angka/tanda hubung, minimal satu tujuan, dan langkah berformat “Inggris | Indonesia”.');
+      setError('Isi judul, ID berupa huruf kecil/angka/tanda hubung, minimal satu tujuan, dan langkah berformat Ã¢â‚¬Å“Inggris | IndonesiaÃ¢â‚¬Â.');
       return;
     }
     setBusy(true);
@@ -239,25 +241,6 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
     }
   };
 
-  const moveLesson = async (lesson, direction) => {
-    const siblings = lessons.filter((item) => item.goal === lesson.goal && item.level === lesson.level)
-      .slice().sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.title.localeCompare(b.title));
-    const index = siblings.findIndex((item) => item.id === lesson.id);
-    const other = siblings[index + direction];
-    if (!other) return;
-    setBusy(true);
-    setError('');
-    try {
-      await lessonsApi.swapOrder(lesson.id, other.id);
-      setNotice(`Urutan “${lesson.title}” diperbarui.`);
-      await refresh();
-    } catch (e) {
-      setError(e.message || 'Urutan materi gagal diperbarui.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const removeLesson = (lesson) => {
     const run = async () => {
       setBusy(true);
@@ -273,7 +256,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
       }
     };
     if (typeof window !== 'undefined' && window.confirm) {
-      if (window.confirm(`Hapus pelajaran “${lesson.title}”?`)) run();
+      if (window.confirm(`Hapus pelajaran Ã¢â‚¬Å“${lesson.title}Ã¢â‚¬Â?`)) run();
     } else {
       Alert.alert('Hapus pelajaran?', lesson.title, [
         { text: 'Batal', style: 'cancel' },
@@ -321,7 +304,8 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 22, marginBottom: 16 }}>
         <Chip label="Ringkasan" selected={tab === 'overview'} onPress={() => setTab('overview')} icon="stats-chart-outline" />
-        <Chip label="Pelajaran" selected={tab === 'lessons'} onPress={() => setTab('lessons')} icon="book-outline" />
+        <Chip label="Buat materi" selected={tab === 'lesson-create'} onPress={() => { setTab('lesson-create'); if (!editing) clearEditor(); }} icon="add-circle-outline" />
+        <Chip label="Manajemen materi" selected={tab === 'lesson-manage'} onPress={() => { setTab('lesson-manage'); setEditing(null); }} icon="library-outline" />
         <Chip label="Tujuan belajar" selected={tab === 'goals'} onPress={() => setTab('goals')} icon="flag-outline" />
         <Chip label="Pengguna" selected={tab === 'users'} onPress={() => setTab('users')} icon="people-outline" />
       </View>
@@ -335,10 +319,10 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
             <CardHeader icon="stats-chart-outline" title="Ringkasan belajar" subtitle="Gambaran penggunaan dan hasil belajar dari data yang sudah tersimpan." right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {[
-                { label: 'Pelajar aktif', value: dashboard?.totals?.active_learners ?? '—', icon: 'people-outline', tone: colors.tealSoft },
-                { label: 'Materi terbit', value: dashboard?.totals?.published_lessons ?? '—', icon: 'book-outline', tone: colors.coralSoft },
-                { label: 'Materi draf', value: dashboard?.totals?.draft_lessons ?? '—', icon: 'document-outline', tone: colors.yellowSoft },
-                { label: 'Rata-rata hasil', value: dashboard?.totals?.average_mastery == null ? '—' : `${dashboard.totals.average_mastery}%`, icon: 'trending-up-outline', tone: colors.surface },
+                { label: 'Pelajar aktif', value: dashboard?.totals?.active_learners ?? 'Ã¢â‚¬â€', icon: 'people-outline', tone: colors.tealSoft },
+                { label: 'Materi terbit', value: dashboard?.totals?.published_lessons ?? 'Ã¢â‚¬â€', icon: 'book-outline', tone: colors.coralSoft },
+                { label: 'Materi draf', value: dashboard?.totals?.draft_lessons ?? 'Ã¢â‚¬â€', icon: 'document-outline', tone: colors.yellowSoft },
+                { label: 'Rata-rata hasil', value: dashboard?.totals?.average_mastery == null ? 'Ã¢â‚¬â€' : `${dashboard.totals.average_mastery}%`, icon: 'trending-up-outline', tone: colors.surface },
               ].map((stat) => (
                 <View key={stat.label} style={{ width: compact ? '48%' : '24%', minWidth: 112, flexGrow: 1, padding: 14, borderRadius: 18, backgroundColor: stat.tone }}>
                   <Icon name={stat.icon} size={19} color={colors.teal} />
@@ -359,7 +343,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
                   <Badge label={learner.active ? 'Aktif' : 'Nonaktif'} tone={learner.active ? 'mint' : 'surface'} />
                 </View>
                 <T v="caption" color={colors.muted} style={{ marginTop: 4 }}>
-                  {`${learner.completed_lessons} materi unik selesai · ${learner.average_mastery == null ? 'belum ada nilai' : `rata-rata ${learner.average_mastery}%`}${learner.last_active ? ` · terakhir ${new Date(`${learner.last_active}T12:00:00`).toLocaleDateString('id-ID')}` : ' · belum mulai'}`}
+                  {`${learner.completed_lessons} materi unik selesai Ã‚Â· ${learner.average_mastery == null ? 'belum ada nilai' : `rata-rata ${learner.average_mastery}%`}${learner.last_active ? ` Ã‚Â· terakhir ${new Date(`${learner.last_active}T12:00:00`).toLocaleDateString('id-ID')}` : ' Ã‚Â· belum mulai'}`}
                 </T>
               </View>
             ))}
@@ -374,7 +358,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
                   <T v="bodyBold" style={{ flex: 1 }}>{lesson.title}</T>
                   <Badge label={`${lesson.average_mastery}%`} tone={lesson.average_mastery < 60 ? 'coral' : 'yellow'} />
                 </View>
-                <T v="caption" color={colors.muted} style={{ marginTop: 4 }}>{`${lesson.level} · ${lesson.goal} · ${lesson.completion_records} catatan penyelesaian`}</T>
+                <T v="caption" color={colors.muted} style={{ marginTop: 4 }}>{`${lesson.level} Ã‚Â· ${lesson.goal} Ã‚Â· ${lesson.completion_records} catatan penyelesaian`}</T>
               </View>
             ))}
             {!dashboard?.lessons_to_review?.length ? <T color={colors.muted}>Belum ada hasil belajar untuk dibandingkan.</T> : null}
@@ -385,7 +369,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
             {dashboard?.questions_to_review?.map((question) => (
               <View key={`${question.lesson_id}-${question.position}`} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <T v="bodyBold" style={{ flex: 1 }}>{question.lesson_title} · Langkah {question.position + 1}</T>
+                  <T v="bodyBold" style={{ flex: 1 }}>{question.lesson_title} Ã‚Â· Langkah {question.position + 1}</T>
                   <Badge label={`${question.average_score}%`} tone={question.average_score < 60 ? 'coral' : 'yellow'} />
                 </View>
                 <T style={{ marginTop: 7 }}>{question.en}</T>
@@ -396,7 +380,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
             {!dashboard?.questions_to_review?.length ? <T color={colors.muted}>Analitik per langkah akan muncul setelah minimal dua sesi menyimpan nilai latihan.</T> : null}
           </Card>
         </>
-      ) : tab === 'lessons' ? (
+      ) : tab === 'lesson-create' ? (
         <>
           <Card>
             <CardHeader icon={editing ? 'create-outline' : 'add-circle-outline'} title={editing ? 'Ubah pelajaran' : 'Tambah pelajaran'} subtitle="Isi langkah satu per baris: kalimat Inggris | terjemahan Indonesia" />
@@ -404,10 +388,10 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
               <T v="bodyBold">Buat paket materi dengan AI</T>
               <T v="caption" color={colors.muted} style={{ marginTop: 4 }}>AI memilih topik, level, dan tujuan berdasarkan materi yang sudah ada. Hasilnya tetap draf untuk kamu tinjau.</T>
               <TextInput value={aiFocus} onChangeText={setAiFocus} onFocus={() => setFocusedInput('ai-focus')} onBlur={() => setFocusedInput('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} placeholder="Opsional: fokus khusus, misalnya wawancara kerja" style={[inputStyle, focusedInput === 'ai-focus' && { borderColor: colors.primary, backgroundColor: '#FFFFFF' }]} />
-              <View style={{ marginTop: 10, marginBottom: 8 }}><Button testID="admin-generate-lesson" label={busy ? 'AI sedang menyusun materi…' : 'Buat paket materi dengan AI'} icon="sparkles-outline" disabled={busy} onPress={generateLesson} /></View>
+              <View style={{ marginTop: 10, marginBottom: 8 }}><Button testID="admin-generate-lesson" label={busy ? 'AI sedang menyusun materiÃ¢â‚¬Â¦' : 'Buat paket materi dengan AI'} icon="sparkles-outline" disabled={busy} onPress={generateLesson} /></View>
               <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 12 }} />
             </> : null}
-            {generatedByAi ? <Badge label="DRAF AI · PERIKSA SEBELUM TERBIT" tone="yellow" icon="sparkles-outline" /> : null}
+            {generatedByAi ? <Badge label="DRAF AI Ã‚Â· PERIKSA SEBELUM TERBIT" tone="yellow" icon="sparkles-outline" /> : null}
             <T v="caption" color={colors.muted}>ID pelajaran</T>
             <TextInput testID="admin-lesson-id" value={lessonId} onChangeText={setLessonId} onFocus={() => setFocusedInput('id')} onBlur={() => setFocusedInput('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} placeholder="contoh: pemula-kafe" autoCapitalize="none" editable={!editing} style={[inputStyle, focusedInput === 'id' && { borderColor: colors.primary, backgroundColor: '#FFFFFF' }]} />
             <T v="caption" color={colors.muted} style={{ marginTop: 12 }}>Judul</T>
@@ -426,32 +410,59 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
             <TextInput testID="admin-lesson-dialogue" value={dialogue} onChangeText={setDialogue} onFocus={() => setFocusedInput('dialogue')} onBlur={() => setFocusedInput('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} placeholder={'A | Good morning. | Selamat pagi.\nB | I have a reservation. | Saya punya reservasi.'} multiline style={[inputStyle, { minHeight: 116, textAlignVertical: 'top' }, focusedInput === 'dialogue' && { borderColor: colors.primary, backgroundColor: '#FFFFFF' }]} />
             <T v="caption" color={colors.muted} style={{ marginTop: 12 }}>Langkah latihan</T>
             <TextInput testID="admin-lesson-steps" value={steps} onChangeText={setSteps} onFocus={() => setFocusedInput('steps')} onBlur={() => setFocusedInput('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} placeholder={'Can I see the menu? | Boleh saya lihat menunya?'} multiline style={[inputStyle, { minHeight: 110, textAlignVertical: 'top' }, focusedInput === 'steps' && { borderColor: colors.primary, backgroundColor: '#FFFFFF' }]} />
-            <View style={{ marginTop: 14 }}><Button testID="admin-lesson-save" label={busy ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Simpan sebagai draf'} disabled={busy} onPress={saveLesson} /></View>
+            <View style={{ marginTop: 14 }}><Button testID="admin-lesson-save" label={busy ? 'MenyimpanÃ¢â‚¬Â¦' : editing ? 'Simpan perubahan' : 'Simpan sebagai draf'} disabled={busy} onPress={saveLesson} /></View>
             {editing ? <View style={{ marginTop: 8 }}><Button label="Batal mengedit" variant="secondary" onPress={clearEditor} /></View> : null}
           </Card>
+        </>
+      ) : tab === 'lesson-manage' ? (
+        <>
           <Card>
-            <CardHeader icon="library-outline" title={`Daftar pelajaran (${lessons.length})`} right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
-            {lessons.map((lesson) => {
-              const siblings = lessons.filter((item) => item.goal === lesson.goal && item.level === lesson.level)
-                .slice().sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.title.localeCompare(b.title));
-              const index = siblings.findIndex((item) => item.id === lesson.id);
+            <CardHeader icon="library-outline" title={`Manajemen materi (${lessons.length})`} subtitle="Saring materi menurut level dan kategori tujuan belajar." right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
+            <T v="caption" color={colors.muted}>Tingkat kesulitan</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8, marginBottom: 14 }}>
+              <Chip label="Semua level" selected={lessonLevelFilter === 'all'} onPress={() => setLessonLevelFilter('all')} />
+              {LEVELS.map((item) => <Chip key={item.id} label={item.label} selected={lessonLevelFilter === item.id} onPress={() => setLessonLevelFilter(item.id)} />)}
+            </View>
+            <T v="caption" color={colors.muted}>Kategori tujuan</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8, marginBottom: 12 }}>
+              <Chip label="Semua kategori" selected={lessonGoalFilter === 'all'} onPress={() => setLessonGoalFilter('all')} />
+              {goalCatalog.map((item) => <Chip key={item.id} label={item.label} selected={lessonGoalFilter === item.id} onPress={() => setLessonGoalFilter(item.id)} />)}
+            </View>
+            {LEVELS.filter((item) => lessonLevelFilter === 'all' || item.id === lessonLevelFilter).map((levelItem) => {
+              const matching = lessons.filter((item) => item.level === levelItem.id && (lessonGoalFilter === 'all' || item.goal === lessonGoalFilter));
+              if (!matching.length) return null;
               return (
-              <View key={lesson.id} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <T v="bodyBold" style={{ flex: 1, marginRight: 8 }}>{lesson.title}</T>
-                  <Badge label={lesson.published ? 'Terbit' : 'Draf'} tone={lesson.published ? 'mint' : 'yellow'} />
+                <View key={levelItem.id} style={{ marginTop: 8 }}>
+                  <View style={{ paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.tealSoft }}>
+                    <T v="bodyBold" color={colors.teal}>{`${levelItem.label} Â· ${matching.length} materi`}</T>
+                  </View>
+                  {goalCatalog.filter((item) => lessonGoalFilter === 'all' || item.id === lessonGoalFilter).map((goalItem) => {
+                    const categoryLessons = matching.filter((item) => item.goal === goalItem.id);
+                    if (!categoryLessons.length) return null;
+                    return (
+                      <View key={goalItem.id} style={{ marginTop: 8 }}>
+                        <T v="bodyBold" style={{ paddingVertical: 6 }}>{goalItem.label}</T>
+                        {categoryLessons.map((lesson) => (
+                          <View key={lesson.id} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                              <T v="bodyBold" style={{ flex: 1 }}>{lesson.title}</T>
+                              <Badge label={lesson.published ? 'Terbit' : 'Draf'} tone={lesson.published ? 'mint' : 'yellow'} />
+                            </View>
+                            <T v="caption" color={colors.muted} style={{ marginTop: 4 }}>{`${lesson.steps.length} langkah${lesson.content?.vocabulary?.length ? ` Â· ${lesson.content.vocabulary.length} kosakata` : ''}`}</T>
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                              <Button label="Edit" variant="secondary" onPress={() => editLesson(lesson)} />
+                              <Button label={lesson.published ? 'Jadikan draf' : 'Terbitkan'} variant="secondary" disabled={busy} onPress={() => togglePublished(lesson)} />
+                              <Button label="Hapus" variant="ghost" disabled={busy} onPress={() => removeLesson(lesson)} />
+                            </View>
+                          </View>
+                        ))}
+                      </View>
+                    );
+                  })}
                 </View>
-                <T v="caption" color={colors.muted} style={{ marginTop: 4 }}>{lesson.level} · {lesson.goal} · {lesson.steps.length} langkah{lesson.content?.vocabulary?.length ? ` · ${lesson.content.vocabulary.length} kosakata` : ''}</T>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                  <Button label="Naik" icon="arrow-up" variant="secondary" disabled={busy || index <= 0} onPress={() => moveLesson(lesson, -1)} />
-                  <Button label="Turun" icon="arrow-down" variant="secondary" disabled={busy || index >= siblings.length - 1} onPress={() => moveLesson(lesson, 1)} />
-                  <Button label="Edit" variant="secondary" onPress={() => editLesson(lesson)} />
-                  <Button label={lesson.published ? 'Jadikan draf' : 'Terbitkan'} variant="secondary" disabled={busy} onPress={() => togglePublished(lesson)} />
-                  <Button label="Hapus" variant="ghost" disabled={busy} onPress={() => removeLesson(lesson)} />
-                </View>
-              </View>
               );
             })}
+            {lessons.length > 0 && !LEVELS.some((item) => item.level === lessonLevelFilter && lessons.some((lesson) => lesson.level === item.id && (lessonGoalFilter === 'all' || lesson.goal === lessonGoalFilter))) && lessonLevelFilter !== 'all' ? <T color={colors.muted} style={{ marginTop: 12 }}>Tidak ada materi untuk filter ini.</T> : null}
             {!lessons.length && !busy ? <T color={colors.muted}>Belum ada pelajaran.</T> : null}
           </Card>
         </>
@@ -463,7 +474,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
             <TextInput value={goalId} editable={!editingGoal} onChangeText={setGoalId} autoCapitalize="none" onFocus={() => setFocusedInput('goal-id')} onBlur={() => setFocusedInput('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} placeholder="contoh: komunikasi-kampus" style={[inputStyle, focusedInput === 'goal-id' && { borderColor: colors.primary, backgroundColor: '#FFFFFF' }]} />
             <T v="caption" color={colors.muted} style={{ marginTop: 12 }}>Nama tujuan yang dilihat pelajar</T>
             <TextInput value={goalLabel} onChangeText={setGoalLabel} onFocus={() => setFocusedInput('goal-label')} onBlur={() => setFocusedInput('')} selectionColor={colors.primary} cursorColor={colors.primary} placeholderTextColor={colors.muted} placeholder="contoh: Komunikasi di kampus" style={[inputStyle, focusedInput === 'goal-label' && { borderColor: colors.primary, backgroundColor: '#FFFFFF' }]} />
-            <View style={{ marginTop: 14 }}><Button label={busy ? 'Menyimpan…' : editingGoal ? 'Simpan perubahan' : 'Tambah tujuan'} disabled={busy} onPress={saveGoal} /></View>
+            <View style={{ marginTop: 14 }}><Button label={busy ? 'MenyimpanÃ¢â‚¬Â¦' : editingGoal ? 'Simpan perubahan' : 'Tambah tujuan'} disabled={busy} onPress={saveGoal} /></View>
             {editingGoal ? <View style={{ marginTop: 8 }}><Button label="Batal mengedit" variant="secondary" disabled={busy} onPress={clearGoalEditor} /></View> : null}
           </Card>
           <Card>

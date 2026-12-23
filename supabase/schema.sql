@@ -325,8 +325,8 @@ begin
   return jsonb_build_object(
     'totals', (
       select jsonb_build_object(
-        'learners', count(*) filter (where role = 'learner'),
-        'active_learners', count(*) filter (where role = 'learner' and active),
+        'learners', (select count(*) from public.profiles p join auth.users u on u.id = p.id where p.role = 'learner' and u.email_confirmed_at is not null),
+        'active_learners', (select count(*) from public.profiles p join auth.users u on u.id = p.id where p.role = 'learner' and p.active and u.email_confirmed_at is not null),
         'published_lessons', (select count(*) from public.lessons where published),
         'draft_lessons', (select count(*) from public.lessons where not published),
         'completion_records', (select count(*) from public.lesson_results),
@@ -342,6 +342,7 @@ begin
           round(avg(r.mastery)::numeric, 0) as average_mastery,
           max(r.day) as last_active
         from public.profiles p
+        join auth.users u on u.id = p.id and u.email_confirmed_at is not null
         left join public.lesson_results r on r.user_id = p.id
         where p.role = 'learner'
         group by p.id, p.display_name, p.active
@@ -385,6 +386,21 @@ begin
   );
 end $$;
 
+create or replace function public.admin_list_users()
+returns table (id uuid, email text, display_name text, role text, active boolean, created_at timestamptz)
+language plpgsql stable security definer set search_path = public, auth as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Hanya admin yang boleh melihat daftar pengguna';
+  end if;
+  return query
+    select p.id, p.email, p.display_name, p.role, p.active, p.created_at
+    from public.profiles p
+    join auth.users u on u.id = p.id
+    where u.email_confirmed_at is not null
+    order by p.created_at desc;
+end $$;
+
 -- Pengguna menghapus akunnya sendiri beserta semua datanya.
 create or replace function public.delete_my_account() returns void
 language plpgsql security definer set search_path = public, auth as $$
@@ -401,8 +417,10 @@ end $$;
 revoke all on function public.save_lesson(jsonb) from public, anon;
 revoke all on function public.swap_lesson_order(text, text) from public, anon;
 revoke all on function public.admin_learning_summary() from public, anon;
+revoke all on function public.admin_list_users() from public, anon;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.save_lesson(jsonb) to authenticated;
 grant execute on function public.swap_lesson_order(text, text) to authenticated;
 grant execute on function public.admin_learning_summary() to authenticated;
+grant execute on function public.admin_list_users() to authenticated;
 grant execute on function public.delete_my_account() to authenticated;

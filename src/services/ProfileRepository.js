@@ -2,9 +2,7 @@ import { BaseService } from './BaseService.js';
 
 export class ProfileRepository extends BaseService {
   async listUsers() {
-    return this.unwrap(await this.client.from('profiles')
-      .select('id, email, display_name, role, active, created_at')
-      .order('created_at', { ascending: false }));
+    return this.unwrap(await this.client.rpc('admin_list_users'));
   }
 
   async updateUser(id, changes) {

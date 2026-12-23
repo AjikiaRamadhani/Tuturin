@@ -10,7 +10,7 @@ Urutannya penting. Total sekitar 30 menit.
    Jangan pernah memakai atau membagikan `sb_secret`/`service_role` key.
 
 ## 2. Buat tabel, aturan akses, dan data awal
-1. Untuk setup baru, buka **SQL Editor > New query**. Tempel seluruh isi `supabase/schema.sql`, klik **Run**. Untuk proyek yang sudah berjalan, jalankan migration yang belum diterapkan berurutan: `20261220000000_add_ai_lesson_content.sql`, `20261220010000_admin_learning_goals.sql`, `20261220020000_admin_lesson_order.sql`, `20261220030000_admin_learning_summary.sql`, lalu `20261220040000_step_level_analytics.sql`.
+1. Untuk setup baru, buka **SQL Editor > New query**. Tempel seluruh isi `supabase/schema.sql`, klik **Run**. Untuk proyek yang sudah berjalan, jalankan migration yang belum diterapkan berurutan: `20261220000000_add_ai_lesson_content.sql`, `20261220010000_admin_learning_goals.sql`, `20261220020000_admin_lesson_order.sql`, `20261220030000_admin_learning_summary.sql`, `20261220040000_step_level_analytics.sql`, lalu `20261223010000_verified_admin_users.sql`.
 2. Query baru lagi, tempel seluruh isi `supabase/seed.sql`, klik **Run**. Ini memasukkan 18 pelajaran dengan 108 frasa latihan.
 3. Cek di **Table Editor**: ada tabel `profiles`, `lessons` (18 baris), `lesson_steps` (108 baris), `lesson_results`, `streaks`, `saved_vocab`, serta bucket Storage `avatars`.
    File schema dan seed aman dijalankan ulang untuk memperbarui proyek yang sudah ada.
@@ -123,6 +123,7 @@ Dashboard memeriksa role dari Supabase dan database tetap menolak perubahan yang
 - **Tujuan belajar:** admin dapat menambah dan mengganti nama tujuan serta mengaktifkan/menonaktifkannya. Tujuan nonaktif disembunyikan dari pilihan baru; materi dan preferensi lama tidak dihapus. Tujuan aktif juga dipakai onboarding dan generator Gemini.
 - **Urutan jalur:** admin dapat menaikkan/menurunkan materi di dalam kombinasi tujuan dan level yang sama. Materi beda level tetap mengikuti urutan level belajar.
 - **Ringkasan:** lihat jumlah pelajar aktif, materi terbit/draf, progres penyelesaian, rata-rata mastery, progres pelajar terbaru, serta materi dan langkah latihan dengan nilai terendah. Analitik langkah mulai terkumpul setelah migration diterapkan; riwayat lama tidak memiliki nilai per langkah.
+- **Pengguna:** daftar dan angka pelajar hanya memasukkan akun yang sudah mengonfirmasi email.
 - **Pengguna:** lihat daftar, jumlah pelajaran selesai dan hari terakhir, ubah peran pelajar/admin, nonaktifkan atau aktifkan akun.
   Admin terakhir tidak bisa diturunkan, dinonaktifkan, atau menghapus akunnya (dijaga di database).
 

@@ -7,7 +7,7 @@ import { colors } from '../theme.js';
 
 function Stat({ label, value, testID, bg, fg }) {
   return (
-    <View style={{ flex: 1, backgroundColor: bg, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 8, alignItems: 'center' }}>
+    <View style={{ flexGrow: 1, flexBasis: 96, minWidth: 88, backgroundColor: bg, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 6, alignItems: 'center' }}>
       <T v="h2" testID={testID} color={fg}>
         {value}
       </T>
@@ -43,9 +43,18 @@ export default function SummaryScreen({ lesson, result, streak, savedVocab, onTo
         </View>
       </Card>
 
-      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
-        <Stat testID="summary-new-phrases" label="Frasa baru" value={`${lesson.steps.length}`} bg={colors.tealSoft} fg={colors.teal} />
-        <Stat testID="summary-mastery" label="Ketepatan latihan" value={`${pct}%`} bg={colors.coralSoft} fg={colors.primary} />
+      <Card tone="coralSoft" style={{ alignItems: 'center', paddingVertical: 24 }}>
+        <T v="caption" color={colors.primary}>HASIL LATIHANMU</T>
+        <T v="display" testID="summary-mastery" color={colors.primary} style={{ fontSize: 52, lineHeight: 60, marginTop: 4, textAlign: 'center' }}>
+          {`${pct}%`}
+        </T>
+        <T v="bodyBold" color={colors.ink} style={{ textAlign: 'center', marginTop: 2 }}>
+          {pct >= 90 ? 'Mantap, jawabanmu akurat!' : pct >= 60 ? 'Bagus, terus latih frasa yang sulit.' : 'Latihan selesai. Kamu bisa mengulangnya lagi.'}
+        </T>
+      </Card>
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+        <Stat testID="summary-new-phrases" label="Frasa dipelajari" value={`${lesson.steps.length}`} bg={colors.tealSoft} fg={colors.teal} />
         <Stat testID="summary-time" label="Waktu belajar" value={formatDuration(result.seconds)} bg={colors.yellowSoft} fg={colors.onYellow} />
       </View>
 

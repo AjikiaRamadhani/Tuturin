@@ -92,6 +92,7 @@ function UserBubble({ text, score, exerciseType, testID }) {
 function exerciseTypeFor(index) {
   if (index % 6 === 1) return 'choose';
   if (index % 6 === 3) return 'order';
+  if (index % 6 === 5) return 'type';
   return 'speak';
 }
 
@@ -99,6 +100,7 @@ function promptForStep(step, index, total) {
   const type = exerciseTypeFor(index);
   if (type === 'choose') return `Langkah ${index + 1} dari ${total}. Pilih kalimat bahasa Inggris yang sesuai dengan arti: “${step.id}”`;
   if (type === 'order') return `Langkah ${index + 1} dari ${total}. Susun kata-kata untuk membentuk kalimat yang berarti: “${step.id}”`;
+  if (type === 'type') return `Langkah ${index + 1} dari ${total}. Ketik kalimat bahasa Inggris yang berarti: “${step.id}”`;
   return nalaIntro(step, index, total);
 }
 
@@ -116,15 +118,29 @@ function wordTiles(sentence, index) {
   return [...words.slice(shift), ...words.slice(0, shift)].reverse();
 }
 
-function ActivityPanel({ type, options, selectedOption, onSelect, tiles, arranged, onAddWord, onUndoWord, onCheck, canCheck }) {
+function ActivityPanel({ type, options, selectedOption, onSelect, tiles, arranged, onAddWord, onUndoWord, typedAnswer, onType, onCheck, canCheck }) {
   return (
     <Card>
       <CardHeader
-        icon={type === 'choose' ? 'checkmark-circle-outline' : 'reorder-two-outline'}
-        title={type === 'choose' ? 'Pilih jawaban' : 'Susun kalimat'}
-        subtitle={type === 'choose' ? 'Pilih kalimat Inggris yang artinya paling sesuai.' : 'Ketuk kata sesuai urutannya.'}
+        icon={type === 'choose' ? 'checkmark-circle-outline' : type === 'type' ? 'create-outline' : 'reorder-two-outline'}
+        title={type === 'choose' ? 'Pilih jawaban' : type === 'type' ? 'Ketik kalimat' : 'Susun kalimat'}
+        subtitle={type === 'choose' ? 'Pilih kalimat Inggris yang artinya paling sesuai.' : type === 'type' ? 'Tulis terjemahan bahasa Inggris dengan lengkap.' : 'Ketuk kata sesuai urutannya.'}
       />
-      {type === 'choose' ? options.map((option, index) => (
+      {type === 'type' ? (
+        <TextInput
+          testID="typing-answer"
+          value={typedAnswer}
+          onChangeText={onType}
+          placeholder="Ketik jawaban bahasa Inggris..."
+          placeholderTextColor={colors.muted}
+          selectionColor={colors.primary}
+          cursorColor={colors.primary}
+          autoCapitalize="sentences"
+          autoCorrect={false}
+          returnKeyType="done"
+          style={{ borderWidth: 1.5, borderColor: colors.border, borderRadius: 16, padding: 14, minHeight: 54, color: colors.text, backgroundColor: colors.surface, fontFamily: fonts.regular, fontSize: 16 }}
+        />
+      ) : type === 'choose' ? options.map((option, index) => (
         <Pressable
           key={option}
           testID={`choice-option-${index}`}
@@ -225,6 +241,7 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
   const [status, setStatus] = useState('Siap');
   const [message, setMessage] = useState('');
   const [simText, setSimText] = useState('');
+  const [typedAnswer, setTypedAnswer] = useState('');
   const [simInputFocused, setSimInputFocused] = useState(false);
   const [selectedOption, setSelectedOption] = useState(null);
   const [arranged, setArranged] = useState([]);
@@ -310,6 +327,30 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
     setMessage('');
   };
 
+  const handleCheckTyped = () => {
+    const answer = typedAnswer.trim();
+    if (!answer) {
+      setMessage('Ketik jawabanmu dulu ya.');
+      return;
+    }
+    const result = evaluate(step.en, answer);
+    const isCorrect = result.score >= 90;
+    const reply = {
+      text: isCorrect ? 'Bagus! Kalimat yang kamu ketik sudah tepat.' : 'Jawaban sudah diperiksa. Perhatikan kata yang masih berbeda, lalu coba lagi.',
+      canRetry: !isCorrect,
+      canContinue: true,
+    };
+    const nextBests = [...bests];
+    nextBests[stepIndex] = Math.max(nextBests[stepIndex] || 0, result.score);
+    setBests(nextBests);
+    const userMsg = { role: 'user', text: answer, score: result.score, exerciseType: 'type' };
+    const nalaMsg = { role: 'nala', text: reply.text };
+    setChat((current) => [...current, userMsg, nalaMsg]);
+    setTranscript((current) => [...current, userMsg, nalaMsg]);
+    setLast({ transcript: answer, answer: step.en, result, reply, exerciseType: 'type', isCorrect });
+    setMessage('');
+  };
+
   const handleCheckChoice = () => {
     if (!selectedOption) {
       setMessage('Pilih satu jawaban dulu ya.');
@@ -332,6 +373,7 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
     setSelectedOption(null);
     setArranged([]);
     setSimText('');
+    setTypedAnswer('');
   };
 
   const handleContinue = () => {
@@ -356,6 +398,7 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
     setHintOpen(false);
     setMessage('');
     setSimText('');
+    setTypedAnswer('');
     setSelectedOption(null);
     setArranged([]);
   };
@@ -466,12 +509,12 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
                   justifyContent: 'center',
                 }}
               >
-                <T v="display" testID="score-text" style={{ fontSize: 34, lineHeight: 40 }}>{`${last.result.score}%`}</T>
-                <T v="caption" color={colors.muted}>
-                  KECOCOKAN TRANSKRIP
-                </T>
+                <T v="display" testID="score-text" style={{ fontSize: 32, lineHeight: 40, textAlign: 'center' }}>{`${last.result.score}%`}</T>
               </View>
               </View>
+              <T v="caption" color={colors.muted} style={{ marginTop: 8, textAlign: 'center' }}>
+                KECOCOKAN TRANSKRIP
+              </T>
               <T v="h2" testID="score-label" style={{ marginTop: 14, textAlign: 'center' }}>
                 {labelForScore(last.result.score)}
               </T>
@@ -654,8 +697,10 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
             arranged={arranged}
             onAddWord={(tile) => { setArranged((current) => [...current, tile]); setMessage(''); }}
             onUndoWord={() => setArranged((current) => current.slice(0, -1))}
-            onCheck={exerciseType === 'choose' ? handleCheckChoice : handleCheckOrder}
-            canCheck={exerciseType === 'choose' ? Boolean(selectedOption) : arranged.length === tiles.length}
+            typedAnswer={typedAnswer}
+            onType={(value) => { setTypedAnswer(value); setMessage(''); }}
+            onCheck={exerciseType === 'choose' ? handleCheckChoice : exerciseType === 'type' ? handleCheckTyped : handleCheckOrder}
+            canCheck={exerciseType === 'choose' ? Boolean(selectedOption) : exerciseType === 'type' ? Boolean(typedAnswer.trim()) : arranged.length === tiles.length}
           />
         </View>
       )}
