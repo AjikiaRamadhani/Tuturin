@@ -1,0 +1,22 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: welcome-login
+- tapOn:
+    id: welcome-login
+- assertVisible:
+    id: auth-title
+- tapOn:
+    id: auth-email
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000

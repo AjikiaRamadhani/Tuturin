@@ -1,0 +1,19 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-login
+- assertVisible:
+    id: auth-title
+- tapOn:
+    id: auth-forgot
+- tapOn:
+    id: auth-email
+- inputText: ${RESET_EMAIL}
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: reset-otp-title
+    timeout: 30000

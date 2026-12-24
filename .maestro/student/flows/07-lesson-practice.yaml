@@ -1,0 +1,58 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    stopApp: false
+- tapOn:
+    id: tab-home
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: start-button
+- assertVisible:
+    id: intro-title
+- tapOn:
+    id: intro-start
+- assertVisible:
+    id: practice-progress
+- assertVisible:
+    id: target-sentence
+- tapOn:
+    id: hint-button
+- assertVisible:
+    id: hint-text
+- tapOn:
+    id: save-vocab-button
+- assertVisible:
+    text: Tersimpan
+- tapOn:
+    id: save-vocab-button
+- assertVisible:
+    text: Simpan
+- tapOn:
+    id: sim-fill-target
+- scrollUntilVisible:
+    element:
+      id: sim-submit
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: sim-submit
+- assertVisible:
+    id: score-text
+- assertVisible:
+    text: "100%"
+- scrollUntilVisible:
+    element:
+      id: next-button
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: next-button
+- assertVisible:
+    id: practice-progress
+- tapOn:
+    id: back-button
+- assertVisible:
+    id: home-greeting

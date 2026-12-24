@@ -1,0 +1,34 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    stopApp: false
+- openLink: tuturin://confirm-email?email=${REGISTER_EMAIL}
+- extendedWaitUntil:
+    visible:
+      id: confirm-email-title
+    timeout: 30000
+- tapOn:
+    id: confirm-email-code
+- inputText: ${REGISTER_OTP}
+- tapOn:
+    id: confirm-email-submit
+- extendedWaitUntil:
+    visible:
+      id: onboarding-title
+    timeout: 30000
+- tapOn:
+    id: level-pemula
+- tapOn:
+    id: goal-perjalanan
+- tapOn:
+    id: target-1
+- scrollUntilVisible:
+    element:
+      id: onboarding-start
+    direction: DOWN
+- tapOn:
+    id: onboarding-start
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000

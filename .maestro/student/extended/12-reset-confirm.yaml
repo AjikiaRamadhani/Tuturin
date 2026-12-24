@@ -1,0 +1,36 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    stopApp: false
+- openLink: tuturin://set-password?email=${RESET_EMAIL}
+- extendedWaitUntil:
+    visible:
+      id: reset-otp-title
+    timeout: 30000
+- tapOn:
+    id: reset-otp
+- inputText: ${RESET_OTP}
+- tapOn:
+    id: reset-otp-submit
+- extendedWaitUntil:
+    visible:
+      id: set-password-title
+    timeout: 30000
+- tapOn:
+    id: new-password
+- inputText: ${RESET_NEW_PASSWORD}
+- tapOn:
+    id: confirm-password
+- inputText: ${RESET_NEW_PASSWORD}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: set-password-submit
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: set-password-submit
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000

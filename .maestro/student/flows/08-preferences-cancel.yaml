@@ -1,0 +1,60 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    stopApp: false
+- tapOn:
+    id: tab-home
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: account-title
+- tapOn:
+    id: profile-level
+- assertVisible:
+    id: onboarding-title
+- tapOn:
+    id: level-pemula
+- assertVisible:
+    id: level-pemula
+- tapOn:
+    id: level-menengah
+- assertVisible:
+    id: level-menengah
+- tapOn:
+    id: level-mahir
+- assertVisible:
+    id: level-mahir
+- scrollUntilVisible:
+    element:
+      id: target-1
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: target-1
+- assertVisible:
+    id: target-1
+- tapOn:
+    id: target-2
+- assertVisible:
+    id: target-2
+- tapOn:
+    id: target-3
+- assertVisible:
+    id: target-3
+- scrollUntilVisible:
+    element:
+      id: onboarding-cancel
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: onboarding-cancel
+- assertVisible:
+    id: account-title
+- tapOn:
+    id: back-button
+- assertVisible:
+    id: home-greeting

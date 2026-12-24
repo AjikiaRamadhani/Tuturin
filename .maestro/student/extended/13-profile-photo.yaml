@@ -1,0 +1,44 @@
+appId: com.ti23a2.Tuturin
+---
+- addMedia:
+    - assets/nala-profile-peek.jpg
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: account-title
+- assertNotVisible:
+    id: remove-avatar-button
+- tapOn:
+    id: change-avatar
+- tapOn:
+    id: com.google.android.providers.media.module:id/icon_thumbnail
+    optional: true
+- tapOn:
+    id: com.google.android.documentsui:id/thumbnail
+    optional: true
+- tapOn:
+    text: Save
+    optional: true
+- tapOn:
+    text: Done
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: remove-avatar-button
+    timeout: 30000

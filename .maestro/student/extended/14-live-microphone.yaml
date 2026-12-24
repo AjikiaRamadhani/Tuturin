@@ -1,0 +1,44 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+    permissions:
+      microphone: allow
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: start-button
+- assertVisible:
+    id: intro-title
+- tapOn:
+    id: intro-start
+- assertVisible:
+    id: target-sentence
+- tapOn:
+    id: mic-button
+- extendedWaitUntil:
+    visible:
+      id: next-button
+    timeout: 30000
+- assertVisible:
+    id: score-text
+- scrollUntilVisible:
+    element:
+      id: back-button
+    direction: UP
+- tapOn:
+    id: back-button
+- assertVisible:
+    id: home-greeting

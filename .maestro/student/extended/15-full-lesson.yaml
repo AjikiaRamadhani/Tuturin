@@ -1,0 +1,211 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: start-button
+- assertVisible:
+    id: intro-title
+- tapOn:
+    id: intro-start
+- assertVisible:
+    text: Langkah 1 dari 6
+- tapOn:
+    id: sim-fill-target
+- scrollUntilVisible:
+    element:
+      id: sim-submit
+    direction: DOWN
+- tapOn:
+    id: sim-submit
+- scrollUntilVisible:
+    element:
+      id: next-button
+    direction: DOWN
+- tapOn:
+    id: next-button
+- scrollUntilVisible:
+    element:
+      id: choice-option-3
+    direction: UP
+- tapOn:
+    id: choice-option-3
+- scrollUntilVisible:
+    element:
+      id: activity-check
+    direction: DOWN
+- tapOn:
+    id: activity-check
+- assertVisible:
+    text: Jawabanmu tepat!
+- scrollUntilVisible:
+    element:
+      id: next-button
+    direction: DOWN
+- tapOn:
+    id: next-button
+- scrollUntilVisible:
+    element:
+      id: sim-fill-target
+    direction: UP
+- tapOn:
+    id: sim-fill-target
+- scrollUntilVisible:
+    element:
+      id: sim-submit
+    direction: DOWN
+- tapOn:
+    id: sim-submit
+- scrollUntilVisible:
+    element:
+      id: next-button
+    direction: DOWN
+- tapOn:
+    id: next-button
+- scrollUntilVisible:
+    element:
+      id: word-tile-0
+    direction: UP
+- tapOn:
+    id: word-tile-0
+    optional: true
+- tapOn:
+    id: word-tile-1
+    optional: true
+- tapOn:
+    id: word-tile-2
+    optional: true
+- tapOn:
+    id: word-tile-3
+    optional: true
+- tapOn:
+    id: word-tile-4
+    optional: true
+- tapOn:
+    id: word-tile-5
+    optional: true
+- tapOn:
+    id: word-tile-6
+    optional: true
+- tapOn:
+    id: word-tile-7
+    optional: true
+- tapOn:
+    id: word-tile-8
+    optional: true
+- tapOn:
+    id: word-tile-9
+    optional: true
+- tapOn:
+    id: word-tile-10
+    optional: true
+- tapOn:
+    id: word-tile-11
+    optional: true
+- tapOn:
+    id: word-tile-12
+    optional: true
+- tapOn:
+    id: word-tile-13
+    optional: true
+- tapOn:
+    id: word-tile-14
+    optional: true
+- tapOn:
+    id: word-tile-15
+    optional: true
+- tapOn:
+    id: word-tile-16
+    optional: true
+- tapOn:
+    id: word-tile-17
+    optional: true
+- tapOn:
+    id: word-tile-18
+    optional: true
+- tapOn:
+    id: word-tile-19
+    optional: true
+- tapOn:
+    id: word-tile-20
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: activity-check
+    direction: DOWN
+- tapOn:
+    id: activity-check
+- assertVisible:
+    text: Jawabanmu tepat!
+- scrollUntilVisible:
+    element:
+      id: next-button
+    direction: DOWN
+- tapOn:
+    id: next-button
+- scrollUntilVisible:
+    element:
+      id: sim-fill-target
+    direction: UP
+- tapOn:
+    id: sim-fill-target
+- scrollUntilVisible:
+    element:
+      id: sim-submit
+    direction: DOWN
+- tapOn:
+    id: sim-submit
+- scrollUntilVisible:
+    element:
+      id: next-button
+    direction: DOWN
+- tapOn:
+    id: next-button
+- scrollUntilVisible:
+    element:
+      id: typing-answer
+    direction: DOWN
+- tapOn:
+    id: typing-answer
+- inputText: ${TEST_TYPING_ANSWER}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: activity-check
+    direction: DOWN
+- tapOn:
+    id: activity-check
+- assertVisible:
+    text: Jawabanmu tepat!
+- scrollUntilVisible:
+    element:
+      id: next-button
+    direction: DOWN
+- tapOn:
+    id: next-button
+- assertVisible:
+    id: objective-complete
+- assertVisible:
+    id: summary-mastery
+- scrollUntilVisible:
+    element:
+      id: summary-home
+    direction: DOWN
+- tapOn:
+    id: summary-home
+- assertVisible:
+    id: home-greeting

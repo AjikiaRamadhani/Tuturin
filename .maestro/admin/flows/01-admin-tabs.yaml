@@ -1,0 +1,68 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${ADMIN_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${ADMIN_PASSWORD}
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: admin-title
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Ringkasan belajar
+    direction: DOWN
+- assertVisible:
+    text: Ringkasan belajar
+- scrollUntilVisible:
+    element:
+      text: Pelajaran
+    direction: UP
+- tapOn:
+    text: Pelajaran
+- scrollUntilVisible:
+    element:
+      text: Tambah pelajaran
+    direction: DOWN
+- assertVisible:
+    text: Tambah pelajaran
+- assertVisible:
+    text: Buat paket materi dengan AI
+- scrollUntilVisible:
+    element:
+      text: ".*Daftar pelajaran.*"
+    direction: DOWN
+- assertVisible:
+    text: ".*Daftar pelajaran.*"
+- scrollUntilVisible:
+    element:
+      text: Tujuan belajar
+    direction: UP
+- tapOn:
+    text: Tujuan belajar
+- scrollUntilVisible:
+    element:
+      text: Tambah tujuan belajar
+    direction: DOWN
+- assertVisible:
+    text: Tambah tujuan belajar
+- scrollUntilVisible:
+    element:
+      text: Pengguna
+    direction: UP
+- tapOn:
+    text: Pengguna
+- scrollUntilVisible:
+    element:
+      text: Atur akses berdasarkan role akun.
+    direction: DOWN
+- assertVisible:
+    text: Atur akses berdasarkan role akun.

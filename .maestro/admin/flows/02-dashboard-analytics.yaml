@@ -1,0 +1,48 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${ADMIN_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${ADMIN_PASSWORD}
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: admin-title
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Ringkasan belajar
+    direction: DOWN
+- assertVisible:
+    text: Pelajar aktif
+- assertVisible:
+    text: Materi terbit
+- assertVisible:
+    text: Materi draf
+- assertVisible:
+    text: Rata-rata hasil
+- scrollUntilVisible:
+    element:
+      text: Progres pelajar
+    direction: DOWN
+- assertVisible:
+    text: Progres pelajar
+- scrollUntilVisible:
+    element:
+      text: Materi yang perlu ditinjau
+    direction: DOWN
+- assertVisible:
+    text: Materi yang perlu ditinjau
+- scrollUntilVisible:
+    element:
+      text: Langkah latihan yang sering sulit
+    direction: DOWN
+- assertVisible:
+    text: Langkah latihan yang sering sulit

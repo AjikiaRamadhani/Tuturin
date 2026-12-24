@@ -1,0 +1,28 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    stopApp: false
+- tapOn:
+    id: tab-home
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: vocab-button
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: vocab-button
+- assertVisible:
+    id: vocab-title
+- tapOn:
+    id: back-button
+- scrollUntilVisible:
+    element:
+      id: home-greeting
+    direction: UP
+    timeout: 20000
+- assertVisible:
+    id: home-greeting

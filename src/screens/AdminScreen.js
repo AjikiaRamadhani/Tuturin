@@ -303,11 +303,11 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 22, marginBottom: 16 }}>
-        <Chip label="Ringkasan" selected={tab === 'overview'} onPress={() => setTab('overview')} icon="stats-chart-outline" />
-        <Chip label="Buat materi" selected={tab === 'lesson-create'} onPress={() => { setTab('lesson-create'); if (!editing) clearEditor(); }} icon="add-circle-outline" />
-        <Chip label="Manajemen materi" selected={tab === 'lesson-manage'} onPress={() => { setTab('lesson-manage'); setEditing(null); }} icon="library-outline" />
-        <Chip label="Tujuan belajar" selected={tab === 'goals'} onPress={() => setTab('goals')} icon="flag-outline" />
-        <Chip label="Pengguna" selected={tab === 'users'} onPress={() => setTab('users')} icon="people-outline" />
+        <Chip testID="admin-tab-overview" label="Ringkasan" selected={tab === 'overview'} onPress={() => setTab('overview')} icon="stats-chart-outline" />
+        <Chip testID="admin-tab-create-lesson" label="Buat materi" selected={tab === 'lesson-create'} onPress={() => { setTab('lesson-create'); if (!editing) clearEditor(); }} icon="add-circle-outline" />
+        <Chip testID="admin-tab-manage-lessons" label="Manajemen materi" selected={tab === 'lesson-manage'} onPress={() => { setTab('lesson-manage'); setEditing(null); }} icon="library-outline" />
+        <Chip testID="admin-tab-goals" label="Tujuan belajar" selected={tab === 'goals'} onPress={() => setTab('goals')} icon="flag-outline" />
+        <Chip testID="admin-tab-users" label="Pengguna" selected={tab === 'users'} onPress={() => setTab('users')} icon="people-outline" />
       </View>
 
       {error ? <Card tone="coralSoft"><T testID="admin-error" color={colors.bad}>{error}</T></Card> : null}
@@ -316,7 +316,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
       {tab === 'overview' ? (
         <>
           <Card>
-            <CardHeader icon="stats-chart-outline" title="Ringkasan belajar" subtitle="Gambaran penggunaan dan hasil belajar dari data yang sudah tersimpan." right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
+            <CardHeader testID="admin-overview-heading" icon="stats-chart-outline" title="Ringkasan belajar" subtitle="Gambaran penggunaan dan hasil belajar dari data yang sudah tersimpan." right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {[
                 { label: 'Pelajar aktif', value: dashboard?.totals?.active_learners ?? 'Ã¢â‚¬â€', icon: 'people-outline', tone: colors.tealSoft },
@@ -417,7 +417,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
       ) : tab === 'lesson-manage' ? (
         <>
           <Card>
-            <CardHeader icon="library-outline" title={`Manajemen materi (${lessons.length})`} subtitle="Saring materi menurut level dan kategori tujuan belajar." right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
+            <CardHeader testID="admin-manage-lessons-heading" icon="library-outline" title={`Manajemen materi (${lessons.length})`} subtitle="Saring materi menurut level dan kategori tujuan belajar." right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
             <T v="caption" color={colors.muted}>Tingkat kesulitan</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8, marginBottom: 14 }}>
               <Chip label="Semua level" selected={lessonLevelFilter === 'all'} onPress={() => setLessonLevelFilter('all')} />
@@ -478,7 +478,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
             {editingGoal ? <View style={{ marginTop: 8 }}><Button label="Batal mengedit" variant="secondary" disabled={busy} onPress={clearGoalEditor} /></View> : null}
           </Card>
           <Card>
-            <CardHeader icon="flag-outline" title={`Daftar tujuan (${goalCatalog.length})`} subtitle="Nonaktifkan tujuan lama untuk menyembunyikannya dari pilihan pelajar. Data materi yang sudah memakai tujuan itu tetap aman." right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
+            <CardHeader testID="admin-goals-heading" icon="flag-outline" title={`Daftar tujuan (${goalCatalog.length})`} subtitle="Nonaktifkan tujuan lama untuk menyembunyikannya dari pilihan pelajar. Data materi yang sudah memakai tujuan itu tetap aman." right={<Button label="Muat ulang" variant="secondary" disabled={busy} onPress={refresh} />} />
             {goalCatalog.map((item) => (
               <View key={item.id} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -495,7 +495,7 @@ export default function AdminScreen({ profile, lessonsApi, goalsApi, analyticsAp
         </>
       ) : (
         <Card>
-          <CardHeader icon="people-outline" title={`Pengguna (${users.length})`} subtitle="Atur akses berdasarkan role akun." />
+          <CardHeader testID="admin-users-heading" icon="people-outline" title={`Pengguna (${users.length})`} subtitle="Atur akses berdasarkan role akun." />
           {users.map((user) => (
             <View key={user.id} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
               <T v="bodyBold">{user.display_name || user.email}</T>

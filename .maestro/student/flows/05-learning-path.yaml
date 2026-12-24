@@ -1,0 +1,18 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: tab-training
+- assertVisible:
+    id: training-title
+- assertNotVisible:
+    id: training-empty
+- tapOn:
+    id: tab-home
+- assertVisible:
+    id: home-greeting

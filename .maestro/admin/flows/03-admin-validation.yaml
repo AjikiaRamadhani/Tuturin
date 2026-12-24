@@ -1,0 +1,54 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${ADMIN_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${ADMIN_PASSWORD}
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: admin-title
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Pelajaran
+    direction: UP
+- tapOn:
+    text: Pelajaran
+- scrollUntilVisible:
+    element:
+      text: Simpan sebagai draf
+    direction: DOWN
+- tapOn:
+    text: Simpan sebagai draf
+- scrollUntilVisible:
+    element:
+      text: ".*Isi judul.*"
+    direction: UP
+- assertVisible:
+    text: ".*Isi judul.*"
+- scrollUntilVisible:
+    element:
+      text: Tujuan belajar
+    direction: UP
+- tapOn:
+    text: Tujuan belajar
+- scrollUntilVisible:
+    element:
+      text: "^Tambah tujuan$"
+    direction: DOWN
+- tapOn:
+    text: "^Tambah tujuan$"
+- scrollUntilVisible:
+    element:
+      text: ".*ID harus.*Nama tujuan.*"
+    direction: UP
+- assertVisible:
+    text: ".*ID harus.*Nama tujuan.*"

@@ -1,0 +1,25 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    stopApp: false
+- tapOn:
+    id: tab-home
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: account-title
+- scrollUntilVisible:
+    element:
+      id: logout-button
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: logout-button
+- extendedWaitUntil:
+    visible:
+      id: welcome-login
+    timeout: 30000

@@ -84,14 +84,14 @@ export function Card({ children, tone = 'default', style }) {
 }
 
 // Kepala kartu: ikon dalam lingkaran + judul + subjudul
-export function CardHeader({ icon, title, subtitle, right }) {
+export function CardHeader({ icon, title, subtitle, right, testID }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
       <View style={styles.iconCircle}>
         <Icon name={icon} size={20} color={colors.teal} />
       </View>
       <View style={{ flex: 1, marginLeft: 12 }}>
-        <T v="h3">{title}</T>
+        <T v="h3" testID={testID}>{title}</T>
         {subtitle ? (
           <T v="caption" color={colors.muted} style={{ marginTop: 2 }}>
             {subtitle}
