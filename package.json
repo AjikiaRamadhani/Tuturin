@@ -29,7 +29,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test:domain": "node tests/domain/run.test.js",
+    "check:edge": "deno check --config supabase/functions/generate-lesson/deno.json supabase/functions/generate-lesson/index.ts"
   },
   "private": true,
   "devDependencies": {

@@ -112,17 +112,19 @@ export default function AccountScreen({
 
   return (
     <Screen hasBottomNav={hasBottomNav}>
-      <Pressable
-        testID="back-button"
-        onPress={onBack}
-        accessibilityRole="button"
-        style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingRight: 12, alignSelf: 'flex-start' }}
-      >
-        <Icon name="chevron-back" size={22} color={colors.primary} />
-        <T v="bodyBold" color={colors.primary}>Kembali</T>
-      </Pressable>
+      {!hasBottomNav ? (
+        <Pressable
+          testID="back-button"
+          onPress={onBack}
+          accessibilityRole="button"
+          style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingRight: 12, alignSelf: 'flex-start' }}
+        >
+          <Icon name="chevron-back" size={22} color={colors.primary} />
+          <T v="bodyBold" color={colors.primary}>Kembali</T>
+        </Pressable>
+      ) : null}
 
-      <Title testID="account-title" style={{ marginTop: 10, marginBottom: 18 }}>Profil</Title>
+      <Title testID="account-title" style={{ marginTop: hasBottomNav ? 0 : 10, marginBottom: 18 }}>Profil</Title>
 
       <Card style={{ alignItems: 'center', paddingVertical: 24 }}>
         <Pressable

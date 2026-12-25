@@ -1,7 +1,8 @@
 appId: com.ti23a2.Tuturin
+# Jalankan dari root repo dengan -e TEST_EMAIL=... dan -e TEST_PASSWORD=...
 ---
 - addMedia:
-    - assets/nala-profile-peek.jpg
+    - ../../../assets/nala-profile-peek.jpg
 - launchApp:
     clearState: true
 - tapOn:
@@ -22,23 +23,31 @@ appId: com.ti23a2.Tuturin
     id: tab-profile
 - assertVisible:
     id: account-title
-- assertNotVisible:
-    id: remove-avatar-button
+- runFlow:
+    when:
+      visible:
+        id: remove-avatar-button
+    commands:
+      - tapOn:
+          id: remove-avatar-button
+      - tapOn:
+          id: remove-avatar-confirm
+- extendedWaitUntil:
+    notVisible:
+      id: remove-avatar-button
+    timeout: 30000
 - tapOn:
     id: change-avatar
-- tapOn:
-    id: com.google.android.providers.media.module:id/icon_thumbnail
-    optional: true
-- tapOn:
-    id: com.google.android.documentsui:id/thumbnail
-    optional: true
-- tapOn:
-    text: Save
-    optional: true
-- tapOn:
-    text: Done
-    optional: true
+# Android API 37 menampilkan pemilih sistem; pilih foto dan konfirmasi crop manual.
 - extendedWaitUntil:
     visible:
+      id: remove-avatar-button
+    timeout: 60000
+- tapOn:
+    id: remove-avatar-button
+- tapOn:
+    id: remove-avatar-confirm
+- extendedWaitUntil:
+    notVisible:
       id: remove-avatar-button
     timeout: 30000

@@ -1,0 +1,10 @@
+{
+  "imports": {
+    "supabase": "npm:@supabase/supabase-js@2.119.2"
+  },
+  "tasks": {
+    "check": "deno check index.ts",
+    "lint": "deno lint index.ts",
+    "fmt:check": "deno fmt --check index.ts"
+  }
+}

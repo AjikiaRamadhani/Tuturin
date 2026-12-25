@@ -57,10 +57,12 @@ Reset kata sandi meminta kode OTP melalui email. Supabase harus memakai template
 |---|---|
 | `src/app/` | Route Expo Router dan navigasi |
 | `src/screens/` | Komponen layar sambutan, autentikasi, admin, onboarding, latihan, ringkasan, profil, dan status |
+| `src/screens/admin/` | Panel admin untuk ringkasan, form dan manajemen materi, tujuan belajar, pengguna, serta field input bersama |
+| `src/screens/lesson/` | Komponen tampilan dan hook untuk sesi latihan pelajaran |
 | `src/providers/TuturinProvider.js` | State sesi dan koordinasi data untuk layar |
 | `src/services/` | Class service/repository untuk autentikasi, profil, pelajaran, progres, dan kosakata |
 | `src/domain/lessons.js`, `src/domain/learningPath.js` | Katalog pelajaran dan aturan jalur bertahap serta pembukaan pelajaran |
-| `src/data.js`, `src/domain/` | Data bawaan dan aturan latihan/penilaian |
+| `src/data.js`, `src/domain/` | Data bawaan dan aturan latihan/penilaian, mode serta prompt latihan, normalisasi bentuk pelajaran, dan validasi form admin |
 | `src/components/ui.js`, `src/theme.js` | Komponen UI bersama, warna, dan tipografi |
 | `docs/` | Catatan versi dan riwayat pengembangan |
 | `supabase/schema.sql` | Skema, fungsi database, trigger, dan kebijakan RLS |
@@ -96,8 +98,12 @@ Jalankan pemeriksaan kode:
 
 ```bash
 npm run lint
+npm run test:domain
+npm run check:edge
 npx expo install --check
 ```
+
+`check:edge` memerlukan Deno CLI. Konfigurasi Deno hanya dipakai untuk Supabase Edge Function; `tsconfig.json` tetap memeriksa kode Expo tanpa mencampur global `Deno` ke aplikasi. VS Code disiapkan untuk mengaktifkan Deno Language Server hanya di `supabase/functions`.
 
 `supabase/tests/rls_test.sql` adalah pengujian kebijakan database yang perlu dijalankan pada database Postgres lokal dengan shim pengujian. **Jangan jalankan file di `supabase/tests` pada proyek Supabase asli** karena setup test dapat mengosongkan data.
 

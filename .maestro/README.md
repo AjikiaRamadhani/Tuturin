@@ -48,7 +48,7 @@ maestro test -e ADMIN_EMAIL="$env:ADMIN_EMAIL" -e ADMIN_PASSWORD="$env:ADMIN_PAS
 
 Flow di `.maestro/student/extended/` tidak ikut suite rutin karena memerlukan tindakan eksternal atau mengubah data akun. Jalankan satu per satu sesuai kebutuhan.
 
-- **Foto profil:** `13-profile-photo.yaml` mengunggah `assets/nala-profile-peek.jpg` melalui galeri Android. Gunakan akun uji yang belum punya foto profil; flow akan berhenti aman jika akun sudah punya foto. Foto uji yang berhasil diunggah tetap tersimpan.
+- **Foto profil:** `13-profile-photo.yaml` mengunggah `assets/nala-profile-peek.jpg` melalui galeri Android. Pilih dan crop gambar manual saat picker terbuka. Flow menghapus avatar yang sudah ada dan menghapus foto uji setelah verifikasi, jadi gunakan akun uji tanpa foto penting.
 
 ```powershell
 maestro test -e TEST_EMAIL="$env:TEST_EMAIL" -e TEST_PASSWORD="$env:TEST_PASSWORD" .maestro/student/extended/13-profile-photo.yaml
