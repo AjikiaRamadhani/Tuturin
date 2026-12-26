@@ -10,7 +10,7 @@ export function SpeechResultPanel({ last, okCount, badWords, isLastStep, onRetry
           <Card>
             <View style={{ alignItems: 'center' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-                <Image source={require('../../assets/nala-cheer.jpg')} resizeMode="contain" accessibilityLabel="Nala memberi semangat" style={{ width: 74, height: 74, borderRadius: 18, backgroundColor: '#FFFFFF' }} />
+                <Image source={require('../../../assets/nala-cheer.jpg')} resizeMode="contain" accessibilityLabel="Nala memberi semangat" style={{ width: 74, height: 74, borderRadius: 18, backgroundColor: '#FFFFFF' }} />
               <View
                 style={{
                   width: 132,

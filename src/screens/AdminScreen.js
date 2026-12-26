@@ -1,17 +1,19 @@
-import React, { useWindowDimensions } from 'react';
-import { View } from 'react-native';
-import { Screen, Card, Chip, T } from '../components/ui.js';
+import React, { useState } from 'react';
+import { View, useWindowDimensions } from 'react-native';
+import { Screen, Card, T } from '../components/ui.js';
 import { colors } from '../theme.js';
 import AdminHeader from './admin/AdminHeader.js';
 import AdminGoalsPanel from './admin/AdminGoalsPanel.js';
 import AdminLessonFormPanel from './admin/AdminLessonFormPanel.js';
 import AdminLessonManagerPanel from './admin/AdminLessonManagerPanel.js';
 import AdminOverviewPanel from './admin/AdminOverviewPanel.js';
+import AdminNavigation from './admin/AdminNavigation.js';
 import AdminUsersPanel from './admin/AdminUsersPanel.js';
 import { useAdminWorkspace } from './admin/useAdminWorkspace.js';
 
 export default function AdminScreen(props) {
   const { width } = useWindowDimensions();
+  const [navOpen, setNavOpen] = useState(width >= 760);
   const { profile, onOpenAccount } = props;
   const {
     compact, tab, setTab, lessons, users, dashboard, goalCatalog,
@@ -26,24 +28,31 @@ export default function AdminScreen(props) {
   } = useAdminWorkspace(props);
 
   return (
-    <Screen contentMaxWidth={width >= 900 ? 1120 : 640}>
+    <Screen contentMaxWidth={width >= 760 ? 1200 : 640}>
       <AdminHeader profile={profile} compact={compact} onOpenAccount={onOpenAccount} onSignOut={logout} />
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 22, marginBottom: 16 }}>
-        <Chip testID="admin-tab-overview" label="Ringkasan" selected={tab === 'overview'} onPress={() => setTab('overview')} icon="stats-chart-outline" />
-        <Chip testID="admin-tab-create-lesson" label="Buat materi" selected={tab === 'lesson-create'} onPress={() => { setTab('lesson-create'); if (!editing) clearEditor(); }} icon="add-circle-outline" />
-        <Chip testID="admin-tab-manage-lessons" label="Manajemen materi" selected={tab === 'lesson-manage'} onPress={() => { setTab('lesson-manage'); setEditing(null); }} icon="library-outline" />
-        <Chip testID="admin-tab-goals" label="Tujuan belajar" selected={tab === 'goals'} onPress={() => setTab('goals')} icon="flag-outline" />
-        <Chip testID="admin-tab-users" label="Pengguna" selected={tab === 'users'} onPress={() => setTab('users')} icon="people-outline" />
-      </View>
+      <View style={{ flexDirection: width >= 760 ? 'row' : 'column', alignItems: 'stretch', gap: 16, marginTop: 20 }}>
+        <AdminNavigation
+          selected={tab}
+          vertical={width >= 760}
+          expanded={navOpen}
+          onToggle={() => setNavOpen((current) => !current)}
+          onSelect={(nextTab) => {
+            setTab(nextTab);
+            if (nextTab === 'lesson-create' && !editing) clearEditor();
+            if (nextTab === 'lesson-manage') setEditing(null);
+            if (width < 760) setNavOpen(false);
+          }}
+        />
 
-      {error ? <Card tone="coralSoft"><T testID="admin-error" color={colors.bad}>{error}</T></Card> : null}
-      {notice ? <Card tone="tealSoft"><T color={colors.teal}>{notice}</T></Card> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {error ? <Card tone="coralSoft"><T testID="admin-error" color={colors.bad}>{error}</T></Card> : null}
+          {notice ? <Card tone="tealSoft"><T color={colors.teal}>{notice}</T></Card> : null}
 
-      {tab === 'overview' ? (
-        <AdminOverviewPanel dashboard={dashboard} compact={compact} busy={busy} onRefresh={refresh} />
-      ) : tab === 'lesson-create' ? (
-        <AdminLessonFormPanel
+          {tab === 'overview' ? (
+            <AdminOverviewPanel dashboard={dashboard} compact={compact} busy={busy} onRefresh={refresh} />
+          ) : tab === 'lesson-create' ? (
+            <AdminLessonFormPanel
           editing={editing}
           aiFocus={aiFocus}
           setAiFocus={setAiFocus}
@@ -72,10 +81,10 @@ export default function AdminScreen(props) {
           steps={steps}
           setSteps={setSteps}
           onSave={saveLesson}
-          onCancel={clearEditor}
-        />
-      ) : tab === 'lesson-manage' ? (
-        <AdminLessonManagerPanel
+              onCancel={clearEditor}
+            />
+          ) : tab === 'lesson-manage' ? (
+            <AdminLessonManagerPanel
           lessons={lessons}
           goalCatalog={goalCatalog}
           levelFilter={lessonLevelFilter}
@@ -86,10 +95,10 @@ export default function AdminScreen(props) {
           onRefresh={refresh}
           onEdit={editLesson}
           onTogglePublished={togglePublished}
-          onRemove={removeLesson}
-        />
-      ) : tab === 'goals' ? (
-        <AdminGoalsPanel
+              onRemove={removeLesson}
+            />
+          ) : tab === 'goals' ? (
+            <AdminGoalsPanel
           goalId={goalId}
           setGoalId={setGoalId}
           goalLabel={goalLabel}
@@ -103,11 +112,13 @@ export default function AdminScreen(props) {
           onCancel={clearGoalEditor}
           onEdit={(item) => { setEditingGoal(item); setGoalId(item.id); setGoalLabel(item.label); }}
           onToggleActive={toggleGoalActive}
-          onRefresh={refresh}
-        />
-      ) : (
-        <AdminUsersPanel users={users} profile={profile} busy={busy} onUpdateUser={updateUser} />
-      )}
+              onRefresh={refresh}
+            />
+          ) : (
+            <AdminUsersPanel users={users} profile={profile} busy={busy} onUpdateUser={updateUser} />
+          )}
+        </View>
+      </View>
     </Screen>
   );
 }
