@@ -2,19 +2,8 @@ import React, { useState } from 'react';
 import { TextInput, View, Pressable } from 'react-native';
 import { Screen, Title, Card, Button, Brand, Icon, T } from '../../components/ui.js';
 import { colors, fonts } from '../../theme.js';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-// Validasi murni agar mudah diuji. Hasil: pesan error, atau '' kalau valid.
-export function validateAuth(mode, { name, email, password }) {
-  if (mode !== 'forgot' && mode !== 'login' && !name.trim()) return 'Nama wajib diisi.';
-  if (!email.trim()) return 'Email wajib diisi.';
-  if (!EMAIL_RE.test(email.trim())) return 'Format email tidak valid.';
-  if (mode === 'forgot') return '';
-  if (!password) return 'Password wajib diisi.';
-  if (mode === 'register' && password.length < 8) return 'Password minimal 8 karakter.';
-  return '';
-}
+import { useAuthForm } from './useAuthForm.js';
+export { validateAuth } from './authValidation.js';
 
 function Field({ label, testID, value, onChangeText, secure, placeholder, keyboardType }) {
   const [focused, setFocused] = useState(false);
@@ -67,75 +56,12 @@ function Field({ label, testID, value, onChangeText, secure, placeholder, keyboa
 
 // Props: onSignIn(email, pw), onSignUp(email, pw, name) -> { needsConfirmation }, onReset(email)
 export default function AuthScreen({ onSignIn, onSignUp, onResendConfirmation, onSignUpConfirmationRequired, onReset, initialMode = 'login', onBackWelcome }) {
-  const [mode, setMode] = useState(initialMode); // login | register | forgot
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
-  const [confirmationEmail, setConfirmationEmail] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const switchMode = (m) => {
-    setMode(m);
-    setError('');
-    setInfo('');
-    setConfirmationEmail('');
-  };
-
-  const submit = async () => {
-    setInfo('');
-    const problem = validateAuth(mode, { name, email, password });
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    setError('');
-    setBusy(true);
-    try {
-      const mail = email.trim();
-      if (mode === 'login') {
-        await onSignIn(mail, password);
-      } else if (mode === 'register') {
-        const r = await onSignUp(mail, password, name.trim());
-        if (r && r.needsConfirmation) {
-          setInfo(`Kode konfirmasi dikirim ke ${mail}. Masukkan kode dari email untuk mengaktifkan akun.`);
-          setConfirmationEmail(mail);
-          setMode('login');
-          setPassword('');
-          onSignUpConfirmationRequired?.(mail);
-        }
-      } else {
-        await onReset(mail);
-        setInfo('Jika email terdaftar, kode verifikasi sudah dikirim. Periksa emailmu.');
-      }
-    } catch (e) {
-      if (mode === 'login' && (e.original?.code === 'email_not_confirmed' || /email belum dikonfirmasi/i.test(e.message || ''))) {
-        setConfirmationEmail(email.trim());
-      }
-      setError(e.message || 'Terjadi kesalahan. Coba lagi.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const resendConfirmation = async () => {
-    if (!confirmationEmail || !onResendConfirmation) return;
-    setBusy(true);
-    setError('');
-    try {
-      await onResendConfirmation(confirmationEmail);
-      setInfo(`Jika akun ${confirmationEmail} belum dikonfirmasi, tautan baru sudah dikirim.`);
-    } catch (e) {
-      setError(e.message || 'Email konfirmasi belum bisa dikirim. Coba lagi.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
+  const {
+    mode, name, setName, email, setEmail, password, setPassword,
+    error, info, confirmationEmail, busy, switchMode, submit, resendConfirmation,
+  } = useAuthForm({ onSignIn, onSignUp, onResendConfirmation, onSignUpConfirmationRequired, onReset, initialMode });
   const titles = { login: 'Masuk ke Tuturin', register: 'Buat akun Tuturin', forgot: 'Lupa password' };
   const labels = { login: 'Masuk', register: 'Daftar', forgot: 'Kirim Kode' };
-
   return (
     <Screen>
       <Brand />
