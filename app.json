@@ -16,6 +16,7 @@
     },
     "android": {
       "package": "com.ti23a2.Tuturin",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#FB4455",
         "foregroundImage": "./assets/android-icon-foreground.png",
