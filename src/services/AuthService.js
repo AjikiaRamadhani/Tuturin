@@ -34,6 +34,16 @@ export class AuthService extends BaseService {
     return this.unwrap(await this.client.auth.signInWithPassword({ email, password }));
   }
 
+  async signInWithGoogle({ redirectTo, native = false }) {
+    return this.unwrap(await this.client.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo,
+        skipBrowserRedirect: native,
+      },
+    }));
+  }
+
   async signOut() {
     let signOutError = null;
     try {

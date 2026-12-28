@@ -1,11 +1,13 @@
-import React, { useEffect, useMemo } from 'react';
-import { Animated, Easing, Image, Platform } from 'react-native';
-import { Screen, Brand, Button, T } from '../components/ui.js';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Animated, Easing, Image, Platform, Pressable, View } from 'react-native';
+import { Screen, Brand, Button, Icon, T } from '../components/ui.js';
 import { colors, fonts } from '../theme.js';
 
 const useNativeDriver = Platform.OS !== 'web';
 
-export default function WelcomeScreen({ onLogin, onRegister }) {
+export default function WelcomeScreen({ onLogin, onRegister, onGoogleSignIn }) {
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState('');
   const heroOpacity = useMemo(() => new Animated.Value(0), []);
   const heroLift = useMemo(() => new Animated.Value(22), []);
   const logoScale = useMemo(() => new Animated.Value(0.84), []);
@@ -39,6 +41,19 @@ export default function WelcomeScreen({ onLogin, onRegister }) {
       entrance.stop();
     };
   }, [actionsOpacity, actionsLift, copyOpacity, copyLift, heroOpacity, heroLift, logoScale]);
+
+  const continueWithGoogle = async () => {
+    if (!onGoogleSignIn) return;
+    setGoogleBusy(true);
+    setGoogleError('');
+    try {
+      await onGoogleSignIn();
+    } catch (e) {
+      setGoogleError(e.message || 'Login Google gagal.');
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
 
   return (
     <Screen>
@@ -76,6 +91,32 @@ export default function WelcomeScreen({ onLogin, onRegister }) {
       <Animated.View style={{ marginTop: 24, gap: 12, opacity: actionsOpacity, transform: [{ translateY: actionsLift }] }}>
         <Button testID="welcome-login" label="Masuk" iconRight="arrow-forward" onPress={onLogin} />
         <Button testID="welcome-register" label="Buat akun baru" variant="secondary" onPress={onRegister} />
+        {onGoogleSignIn ? (
+          <View style={{ marginTop: 22, alignItems: 'center' }}>
+            {googleError ? (
+              <T testID="welcome-google-error" color={colors.bad} style={{ marginBottom: 10, textAlign: 'center' }}>
+                {googleError}
+              </T>
+            ) : null}
+            <Pressable
+              testID="welcome-google"
+              disabled={googleBusy}
+              accessibilityRole="button"
+              onPress={continueWithGoogle}
+              style={{
+                flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+                width: '100%', borderWidth: 1.5, borderColor: colors.border,
+                borderRadius: 20, paddingVertical: 13, backgroundColor: '#FFFFFF',
+                opacity: googleBusy ? 0.6 : 1,
+              }}
+            >
+              <Icon name="logo-google" size={20} color={colors.text} />
+              <T v="bodyBold" style={{ marginLeft: 10 }}>
+                {googleBusy ? 'Membuka Google...' : 'Lanjutkan dengan Google'}
+              </T>
+            </Pressable>
+          </View>
+        ) : null}
       </Animated.View>
     </Screen>
   );

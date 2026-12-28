@@ -3,6 +3,7 @@ import { services } from '../services/index.js';
 
 export function useTuturinAccountActions({ user, savedAvatarPath, setProfile, setPhase, setSyncWarning }) {
   const signIn = useCallback((email, password) => services.auth.signIn(email, password), []);
+  const signInWithGoogle = useCallback((options) => services.auth.signInWithGoogle(options), []);
   const signUp = useCallback((email, password, name) => services.auth.signUp(email, password, name), []);
   const verifySignUpEmailOtp = useCallback((email, token) => services.auth.verifySignUpEmailOtp(email, token), []);
   const resendSignUpConfirmation = useCallback((email) => services.auth.resendSignUpConfirmation(email), []);
@@ -29,6 +30,12 @@ export function useTuturinAccountActions({ user, savedAvatarPath, setProfile, se
     setSyncWarning('');
   }, [user, setProfile, setPhase, setSyncWarning]);
 
+  const saveDisplayName = useCallback(async (displayName) => {
+    if (!user) throw new Error('Sesi akun berakhir. Silakan masuk kembali.');
+    await services.profiles.saveDisplayName(user.id, displayName);
+    setProfile((current) => ({ ...current, display_name: displayName.trim() }));
+  }, [user, setProfile]);
+
   const updateAvatar = useCallback(async (asset) => {
     if (!user) throw new Error('Sesi akun berakhir. Silakan masuk kembali.');
     const avatar = await services.profiles.saveAvatar(user.id, asset, savedAvatarPath);
@@ -46,8 +53,8 @@ export function useTuturinAccountActions({ user, savedAvatarPath, setProfile, se
   }, [user, savedAvatarPath, setProfile, setSyncWarning]);
 
   return useMemo(() => ({
-    signIn, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword,
-    verifyPasswordResetOtp, signOut, deleteAccount, savePreferences, updateAvatar, removeAvatar,
-  }), [signIn, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword,
-    verifyPasswordResetOtp, signOut, deleteAccount, savePreferences, updateAvatar, removeAvatar]);
+    signIn, signInWithGoogle, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword,
+    verifyPasswordResetOtp, signOut, deleteAccount, savePreferences, saveDisplayName, updateAvatar, removeAvatar,
+  }), [signIn, signInWithGoogle, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword,
+    verifyPasswordResetOtp, signOut, deleteAccount, savePreferences, saveDisplayName, updateAvatar, removeAvatar]);
 }

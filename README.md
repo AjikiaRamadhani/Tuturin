@@ -39,6 +39,17 @@ Jika Supabase belum dikonfigurasi, aplikasi menampilkan layar petunjuk konfigura
 
 Untuk menjalankan website dari proyek yang sama, gunakan `npx expo start --web`. Pelajar dan admin membuka alamat yang sama; dashboard admin muncul otomatis setelah login dengan akun ber-role `admin`.
 
+### Login Google
+
+Login Google memakai Supabase Auth OAuth. Aktifkan provider Google di Supabase Dashboard dan tambahkan callback serta redirect berikut:
+
+- Callback Supabase: `https://<PROJECT-REF>.supabase.co/auth/v1/callback`
+- Web development: `http://localhost:<PORT>/auth-callback`
+- Web production: `https://<DOMAIN>/auth-callback`
+- Native: `tuturin://auth-callback`
+
+Gunakan redirect native pada Google Cloud hanya jika konfigurasi OAuth Google meminta daftar URI Web; callback Supabase tetap menjadi Authorized redirect URI utama. Client ID dan secret Google dikonfigurasi di Supabase, bukan disimpan di aplikasi. Untuk native, jalankan development build/APK; Expo Go dapat memiliki pembatasan callback scheme saat OAuth.
+
 ## Peran dan pengelolaan
 
 - **Pelajar** mendaftar dan masuk melalui aplikasi, mengatur preferensi, mengerjakan pelajaran, serta melihat progres dan kosakata miliknya.
