@@ -50,8 +50,14 @@ export default function AuthCallbackRoute() {
         });
     }
     request.current
-      .then(() => {
-        if (active) router.replace('/set-password');
+      .then(async () => {
+        if (!active) return;
+        const isOAuthCallback = !finalType && !!(finalCode || finalAccessToken || finalRefreshToken);
+        if (isOAuthCallback) {
+          router.replace('/');
+        } else {
+          router.replace('/set-password');
+        }
       })
       .catch((e) => {
         if (active) setError(e.message || 'Tautan gagal diproses. Minta tautan baru.');

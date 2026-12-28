@@ -55,13 +55,27 @@ function Field({ label, testID, value, onChangeText, secure, placeholder, keyboa
 }
 
 // Props: onSignIn(email, pw), onSignUp(email, pw, name) -> { needsConfirmation }, onReset(email)
-export default function AuthScreen({ onSignIn, onSignUp, onResendConfirmation, onSignUpConfirmationRequired, onReset, initialMode = 'login', onBackWelcome }) {
+export default function AuthScreen({ onSignIn, onGoogleSignIn, onSignUp, onResendConfirmation, onSignUpConfirmationRequired, onReset, initialMode = 'login', onBackWelcome }) {
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState('');
   const {
     mode, name, setName, email, setEmail, password, setPassword,
     error, info, confirmationEmail, busy, switchMode, submit, resendConfirmation,
   } = useAuthForm({ onSignIn, onSignUp, onResendConfirmation, onSignUpConfirmationRequired, onReset, initialMode });
   const titles = { login: 'Masuk ke Tuturin', register: 'Buat akun Tuturin', forgot: 'Lupa password' };
   const labels = { login: 'Masuk', register: 'Daftar', forgot: 'Kirim Kode' };
+  const continueWithGoogle = async () => {
+    if (!onGoogleSignIn) return;
+    setGoogleBusy(true);
+    setGoogleError('');
+    try {
+      await onGoogleSignIn();
+    } catch (e) {
+      setGoogleError(e.message || 'Login Google gagal.');
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
   return (
     <Screen>
       <Brand />
@@ -106,6 +120,36 @@ export default function AuthScreen({ onSignIn, onSignUp, onResendConfirmation, o
         ) : null}
 
         <Button testID="auth-submit" label={busy ? 'Memproses...' : labels[mode]} disabled={busy} iconRight="arrow-forward" onPress={submit} />
+        {mode !== 'forgot' && onGoogleSignIn ? (
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 14 }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+              <T v="caption" color={colors.muted} style={{ marginHorizontal: 10 }}>atau</T>
+              <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+            </View>
+            {googleError ? (
+              <T testID="auth-google-error" color={colors.bad} style={{ marginBottom: 10 }}>
+                {googleError}
+              </T>
+            ) : null}
+            <Pressable
+              testID="auth-google"
+              disabled={googleBusy}
+              accessibilityRole="button"
+              onPress={continueWithGoogle}
+              style={{
+                flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+                borderWidth: 1.5, borderColor: colors.border, borderRadius: 20,
+                paddingVertical: 13, opacity: googleBusy ? 0.6 : 1,
+              }}
+            >
+              <Icon name="logo-google" size={20} color={colors.text} />
+              <T v="bodyBold" style={{ marginLeft: 10 }}>
+                {googleBusy ? 'Membuka Google...' : 'Lanjutkan dengan Google'}
+              </T>
+            </Pressable>
+          </>
+        ) : null}
       </Card>
 
       {mode === 'login' ? (

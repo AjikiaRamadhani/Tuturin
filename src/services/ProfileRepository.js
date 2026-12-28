@@ -32,6 +32,17 @@ export class ProfileRepository extends BaseService {
     if (!rows || rows.length === 0) throw new Error('Preferensi belum tersimpan. Periksa status akunmu.');
   }
 
+  async saveDisplayName(userId, displayName) {
+    const name = displayName.trim();
+    if (!name) throw new Error('Nama pengguna tidak boleh kosong.');
+    if (name.length > 50) throw new Error('Nama pengguna maksimal 50 karakter.');
+    const rows = this.unwrap(await this.client.from('profiles')
+      .update({ display_name: name })
+      .eq('id', userId)
+      .select('id'));
+    if (!rows || rows.length === 0) throw new Error('Nama pengguna belum tersimpan. Coba lagi.');
+  }
+
   async saveAvatar(userId, asset, previousPath) {
     const response = await fetch(asset.uri);
     if (!response.ok) throw new Error('Foto tidak dapat dibaca dari perangkat.');

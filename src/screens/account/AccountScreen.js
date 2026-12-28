@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, TextInput, View } from 'react-native';
 import { Screen, Title, Card, CardHeader, Button, Badge, Icon, T } from '../../components/ui.js';
 import { GOALS, LEVELS } from '../../data.js';
 import { colors } from '../../theme.js';
@@ -43,6 +43,7 @@ export default function AccountScreen({
   onBack,
   hasBottomNav = false,
   onEditPreferences,
+  onSaveDisplayName,
   onSignOut,
   onDeleteAccount,
   onUpdateAvatar,
@@ -52,6 +53,9 @@ export default function AccountScreen({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [editingName, setEditingName] = useState(false);
+  const [displayName, setDisplayName] = useState(profile.display_name || '');
+  const [nameBusy, setNameBusy] = useState(false);
   const { avatarBusy, confirmAvatarRemoval, setConfirmAvatarRemoval, pickAvatar, removeAvatar } = useProfileAvatar({
     onUpdateAvatar, onRemoveAvatar, setError, setNotice,
   });
@@ -67,6 +71,21 @@ export default function AccountScreen({
     } catch (e) {
       setError(e.message || 'Terjadi kesalahan. Coba lagi.');
       setBusy(false);
+    }
+  };
+
+  const saveName = async () => {
+    if (!onSaveDisplayName) return;
+    setNameBusy(true);
+    setError('');
+    try {
+      await onSaveDisplayName(displayName);
+      setEditingName(false);
+      setNotice('Nama pengguna berhasil diperbarui.');
+    } catch (e) {
+      setError(e.message || 'Nama pengguna gagal disimpan.');
+    } finally {
+      setNameBusy(false);
     }
   };
 
@@ -133,7 +152,47 @@ export default function AccountScreen({
             )}
           </View>
         ) : null}
-        <T v="h2" testID="account-name" style={{ marginTop: 12, textAlign: 'center' }}>{profile.display_name || 'Pengguna Tuturin'}</T>
+        {editingName ? (
+          <View style={{ width: '100%', marginTop: 12 }}>
+            <TextInput
+              testID="account-name-input"
+              value={displayName}
+              onChangeText={setDisplayName}
+              maxLength={50}
+              autoCapitalize="words"
+              style={{
+                borderWidth: 1.5, borderColor: colors.border, borderRadius: 16,
+                backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 12,
+                color: colors.text, textAlign: 'center',
+              }}
+            />
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Button testID="account-name-save" label={nameBusy ? 'Menyimpan...' : 'Simpan'} disabled={nameBusy} onPress={saveName} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button testID="account-name-cancel" label="Batal" variant="secondary" disabled={nameBusy} onPress={() => {
+                  setDisplayName(profile.display_name || '');
+                  setEditingName(false);
+                }} />
+              </View>
+            </View>
+          </View>
+        ) : (
+          <Pressable
+            testID="account-name-edit"
+            onPress={() => setEditingName(true)}
+            disabled={!onSaveDisplayName}
+            accessibilityRole={onSaveDisplayName ? 'button' : undefined}
+            accessibilityLabel="Ubah nama pengguna"
+            style={{ marginTop: 12, alignItems: 'center' }}
+          >
+            <T v="h2" testID="account-name" style={{ textAlign: 'center' }}>{profile.display_name || 'Pengguna Tuturin'}</T>
+            {onSaveDisplayName ? (
+              <T v="caption" color={colors.primary} style={{ marginTop: 4 }}>Ubah nama pengguna</T>
+            ) : null}
+          </Pressable>
+        )}
         <T testID="account-email" color={colors.muted} style={{ marginTop: 3, textAlign: 'center' }}>{profile.email}</T>
         <Badge testID="account-role" label={isAdmin ? 'Admin' : 'Pelajar'} tone={isAdmin ? 'coral' : 'mint'} icon={isAdmin ? 'shield-checkmark-outline' : undefined} />
         {isAdmin ? (
