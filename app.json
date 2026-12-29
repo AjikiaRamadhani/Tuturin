@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tuturin",
     "slug": "tuturin",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "scheme": "tuturin",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,7 +16,7 @@
     },
     "android": {
       "package": "com.ti23a2.Tuturin",
-      "versionCode": 2,
+      "versionCode": 3,
       "userInterfaceStyle": "light",
       "adaptiveIcon": {
         "backgroundColor": "#FB4455",
