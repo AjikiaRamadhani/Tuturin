@@ -6,7 +6,7 @@ import WelcomeScreen from '../screens/WelcomeScreen.js';
 import { useTuturin } from '../providers/TuturinProvider.js';
 
 export default function WelcomeRoute() {
-  const { signInWithGoogle } = useTuturin();
+  const { signInWithGoogle, completeGoogleRedirect } = useTuturin();
   const redirectTo = Platform.OS === 'web'
     ? `${window.location.origin}/auth-callback`
     : 'tuturin://auth-callback';
@@ -19,7 +19,10 @@ export default function WelcomeRoute() {
 
     const { url } = await signInWithGoogle({ redirectTo, native: true });
     if (!url) throw new Error('Supabase tidak menghasilkan URL login Google.');
-    await WebBrowser.openAuthSessionAsync(url, redirectTo);
+    const result = await WebBrowser.openAuthSessionAsync(url, redirectTo);
+    if (result.type !== 'success' || !result.url) return;
+    await completeGoogleRedirect(result.url);
+    router.replace('/');
   };
 
   return (

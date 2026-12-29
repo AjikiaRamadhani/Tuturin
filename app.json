@@ -3,12 +3,6 @@
     "name": "Tuturin",
     "slug": "tuturin",
     "version": "1.0.1",
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/1c196676-d8c4-47cd-94ec-3064e57b4e34"
-    },
     "scheme": "tuturin",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,6 +17,7 @@
     "android": {
       "package": "com.ti23a2.Tuturin",
       "versionCode": 2,
+      "userInterfaceStyle": "light",
       "adaptiveIcon": {
         "backgroundColor": "#FB4455",
         "foregroundImage": "./assets/android-icon-foreground.png",

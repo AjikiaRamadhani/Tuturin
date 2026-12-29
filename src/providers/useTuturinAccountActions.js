@@ -4,6 +4,7 @@ import { services } from '../services/index.js';
 export function useTuturinAccountActions({ user, savedAvatarPath, setProfile, setPhase, setSyncWarning }) {
   const signIn = useCallback((email, password) => services.auth.signIn(email, password), []);
   const signInWithGoogle = useCallback((options) => services.auth.signInWithGoogle(options), []);
+  const completeGoogleRedirect = useCallback((url) => services.auth.completeOAuthRedirect(url), []);
   const signUp = useCallback((email, password, name) => services.auth.signUp(email, password, name), []);
   const verifySignUpEmailOtp = useCallback((email, token) => services.auth.verifySignUpEmailOtp(email, token), []);
   const resendSignUpConfirmation = useCallback((email) => services.auth.resendSignUpConfirmation(email), []);
@@ -53,8 +54,8 @@ export function useTuturinAccountActions({ user, savedAvatarPath, setProfile, se
   }, [user, savedAvatarPath, setProfile, setSyncWarning]);
 
   return useMemo(() => ({
-    signIn, signInWithGoogle, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword,
+    signIn, signInWithGoogle, completeGoogleRedirect, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword,
     verifyPasswordResetOtp, signOut, deleteAccount, savePreferences, saveDisplayName, updateAvatar, removeAvatar,
-  }), [signIn, signInWithGoogle, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword,
+  }), [signIn, signInWithGoogle, completeGoogleRedirect, signUp, verifySignUpEmailOtp, resendSignUpConfirmation, resetPassword,
     verifyPasswordResetOtp, signOut, deleteAccount, savePreferences, saveDisplayName, updateAvatar, removeAvatar]);
 }

@@ -7,7 +7,7 @@ import AuthScreen from '../screens/auth/AuthScreen.js';
 
 export default function AuthRoute() {
   const { mode } = useLocalSearchParams();
-  const { signIn, signInWithGoogle, signUp, resendSignUpConfirmation, resetPassword } = useTuturin();
+  const { signIn, signInWithGoogle, completeGoogleRedirect, signUp, resendSignUpConfirmation, resetPassword } = useTuturin();
   const redirectTo = Platform.OS === 'web'
     ? `${window.location.origin}/auth-callback`
     : 'tuturin://auth-callback';
@@ -20,7 +20,10 @@ export default function AuthRoute() {
 
     const { url } = await signInWithGoogle({ redirectTo, native: true });
     if (!url) throw new Error('Supabase tidak menghasilkan URL login Google.');
-    await WebBrowser.openAuthSessionAsync(url, redirectTo);
+    const result = await WebBrowser.openAuthSessionAsync(url, redirectTo);
+    if (result.type !== 'success' || !result.url) return;
+    await completeGoogleRedirect(result.url);
+    router.replace('/');
   };
 
   return (

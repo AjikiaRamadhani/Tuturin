@@ -164,7 +164,7 @@ export default function AccountScreen({
               autoCapitalize="words"
               style={{
                 borderWidth: 1.5, borderColor: colors.border, borderRadius: 16,
-                backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 12,
+                backgroundColor: colors.card, paddingHorizontal: 14, paddingVertical: 12,
                 color: colors.text, textAlign: 'center',
               }}
             />

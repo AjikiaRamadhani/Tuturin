@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StatusBar, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -80,6 +80,11 @@ function RouteGate() {
 
   return (
     <View key={theme} style={{ flex: 1 }}>
+      <StatusBar
+        animated
+        backgroundColor={colors.bg}
+        barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
+      />
       <Stack screenOptions={{
       headerShown: false,
       animation: 'slide_from_right',

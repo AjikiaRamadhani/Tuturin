@@ -44,6 +44,23 @@ export class AuthService extends BaseService {
     }));
   }
 
+  async completeOAuthRedirect(url) {
+    if (!url) throw new Error('Google tidak mengembalikan URL callback.');
+    const [beforeFragment, fragment = ''] = url.split('#');
+    const queryStart = beforeFragment.indexOf('?');
+    const query = queryStart >= 0 ? beforeFragment.slice(queryStart + 1) : '';
+    const params = new URLSearchParams(`${query}&${fragment}`);
+    const code = params.get('code');
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+    const errorDescription = params.get('error_description');
+
+    if (errorDescription) {
+      throw new Error(errorDescription.replace(/\+/g, ' '));
+    }
+    return this.completeEmailLink({ code, accessToken, refreshToken });
+  }
+
   async signOut() {
     let signOutError = null;
     try {
