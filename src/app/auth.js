@@ -1,6 +1,5 @@
 import React from 'react';
 import { Platform } from 'react-native';
-import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTuturin } from '../providers/TuturinProvider.js';
@@ -11,7 +10,7 @@ export default function AuthRoute() {
   const { signIn, signInWithGoogle, signUp, resendSignUpConfirmation, resetPassword } = useTuturin();
   const redirectTo = Platform.OS === 'web'
     ? `${window.location.origin}/auth-callback`
-    : Linking.createURL('/auth-callback');
+    : 'tuturin://auth-callback';
 
   const onGoogleSignIn = async () => {
     if (Platform.OS === 'web') {

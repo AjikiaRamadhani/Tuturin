@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, Pressable, TextInput, View } from 'react-nati
 import { Screen, Title, Card, CardHeader, Button, Badge, Icon, T } from '../../components/ui.js';
 import { GOALS, LEVELS } from '../../data.js';
 import { colors } from '../../theme.js';
+import { useAppTheme } from '../../providers/ThemeProvider.js';
 import { useProfileAvatar } from './useProfileAvatar.js';
 
 function Stat({ value, label, icon }) {
@@ -49,6 +50,7 @@ export default function AccountScreen({
   onUpdateAvatar,
   onRemoveAvatar,
 }) {
+  const { theme, setTheme } = useAppTheme();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -230,6 +232,40 @@ export default function AccountScreen({
           <T color={colors.onYellow}>{notice}</T>
         </View>
       ) : null}
+
+      <Card style={{ marginTop: 4 }}>
+        <CardHeader icon="color-palette-outline" title="Pengaturan tampilan" subtitle="Sesuaikan tampilan aplikasi." />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Pressable
+            testID="theme-light"
+            onPress={() => setTheme('light')}
+            accessibilityRole="button"
+            accessibilityState={{ selected: theme === 'light' }}
+            style={{
+              flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+              borderWidth: 1.5, borderColor: theme === 'light' ? colors.primary : colors.border,
+              borderRadius: 16, paddingVertical: 12, backgroundColor: theme === 'light' ? colors.coralSoft : colors.surface,
+            }}
+          >
+            <Icon name="sunny-outline" size={20} color={theme === 'light' ? colors.primary : colors.text} />
+            <T v="bodyBold" color={theme === 'light' ? colors.primary : colors.text} style={{ marginLeft: 8 }}>Terang</T>
+          </Pressable>
+          <Pressable
+            testID="theme-dark"
+            onPress={() => setTheme('dark')}
+            accessibilityRole="button"
+            accessibilityState={{ selected: theme === 'dark' }}
+            style={{
+              flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+              borderWidth: 1.5, borderColor: theme === 'dark' ? colors.primary : colors.border,
+              borderRadius: 16, paddingVertical: 12, backgroundColor: theme === 'dark' ? colors.coralSoft : colors.surface,
+            }}
+          >
+            <Icon name="moon-outline" size={20} color={theme === 'dark' ? colors.primary : colors.text} />
+            <T v="bodyBold" color={theme === 'dark' ? colors.primary : colors.text} style={{ marginLeft: 8 }}>Gelap</T>
+          </Pressable>
+        </View>
+      </Card>
 
       <View style={{ marginTop: 4 }}>
         <Button testID="logout-button" label={busy ? 'Memproses...' : 'Keluar dari akun'} icon="log-out-outline" variant="secondary" disabled={busy || avatarBusy} onPress={() => run(onSignOut)} />

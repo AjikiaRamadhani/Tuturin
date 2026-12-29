@@ -64,18 +64,17 @@ export function Brand() {
 
 // ---------- Kartu ----------
 
-const CARD_TONES = {
-  default: { bg: colors.card, border: colors.border },
-  teal: { bg: colors.teal, border: colors.teal },
-  tealSoft: { bg: colors.tealSoft, border: 'rgba(0,107,95,0.12)' },
-  coral: { bg: colors.coralDeep, border: colors.coralDeep },
-  coralSoft: { bg: colors.coralSoft, border: 'rgba(188,11,59,0.12)' },
-  yellowSoft: { bg: colors.yellowSoft, border: 'rgba(251,191,36,0.3)' },
-  surface: { bg: colors.surface, border: colors.border },
-};
-
 export function Card({ children, tone = 'default', style }) {
-  const t = CARD_TONES[tone] || CARD_TONES.default;
+  const tones = {
+    default: { bg: colors.card, border: colors.border },
+    teal: { bg: colors.teal, border: colors.teal },
+    tealSoft: { bg: colors.tealSoft, border: 'rgba(0,107,95,0.12)' },
+    coral: { bg: colors.coralDeep, border: colors.coralDeep },
+    coralSoft: { bg: colors.coralSoft, border: 'rgba(188,11,59,0.12)' },
+    yellowSoft: { bg: colors.yellowSoft, border: 'rgba(251,191,36,0.3)' },
+    surface: { bg: colors.surface, border: colors.border },
+  };
+  const t = tones[tone] || tones.default;
   return (
     <View style={[styles.card, { backgroundColor: t.bg, borderColor: t.border }, style]}>
       {children}
@@ -87,7 +86,7 @@ export function Card({ children, tone = 'default', style }) {
 export function CardHeader({ icon, title, subtitle, right, testID }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-      <View style={styles.iconCircle}>
+      <View style={[styles.iconCircle, { backgroundColor: colors.tealSoft }]}>
         <Icon name={icon} size={20} color={colors.teal} />
       </View>
       <View style={{ flex: 1, marginLeft: 12 }}>
@@ -105,15 +104,14 @@ export function CardHeader({ icon, title, subtitle, right, testID }) {
 
 // ---------- Tombol ----------
 
-const BUTTONS = {
-  primary: { bg: colors.primary, border: colors.primary, ledge: 4, ledgeColor: colors.primaryLedge, text: '#FFFFFF' },
-  light: { bg: '#FFFFFF', border: '#FFFFFF', ledge: 4, ledgeColor: '#E8C4C9', text: colors.primary },
-  secondary: { bg: colors.tealSoft, border: 'rgba(0,107,95,0.2)', ledge: 1.5, ledgeColor: 'rgba(0,107,95,0.2)', text: colors.teal },
-  ghost: { bg: 'transparent', border: 'transparent', ledge: 1.5, ledgeColor: 'transparent', text: colors.ink },
-};
-
 export function Button({ label, onPress, testID, variant = 'primary', disabled = false, icon, iconRight }) {
-  const v = BUTTONS[variant] || BUTTONS.primary;
+  const buttons = {
+    primary: { bg: colors.primary, border: colors.primary, ledge: 4, ledgeColor: colors.primaryLedge, text: '#FFFFFF' },
+    light: { bg: '#FFFFFF', border: '#FFFFFF', ledge: 4, ledgeColor: '#E8C4C9', text: colors.primary },
+    secondary: { bg: colors.tealSoft, border: 'rgba(0,107,95,0.2)', ledge: 1.5, ledgeColor: 'rgba(0,107,95,0.2)', text: colors.teal },
+    ghost: { bg: 'transparent', border: 'transparent', ledge: 1.5, ledgeColor: 'transparent', text: colors.ink },
+  };
+  const v = buttons[variant] || buttons.primary;
   return (
     <Pressable
       testID={testID}
@@ -221,7 +219,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.tealSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

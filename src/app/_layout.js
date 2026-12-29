@@ -11,11 +11,13 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { TuturinProvider, useTuturin } from '../providers/TuturinProvider.js';
+import { AppThemeProvider, useAppTheme } from '../providers/ThemeProvider.js';
 import { colors } from '../theme.js';
 import BottomNav from '../components/BottomNav.js';
 
 function RouteGate() {
   const { phase, profile } = useTuturin();
+  const { theme } = useAppTheme();
   const router = useRouter();
   const segments = useSegments();
   const params = useLocalSearchParams();
@@ -77,7 +79,7 @@ function RouteGate() {
   const activeTab = route === 'account' ? 'profile' : route;
 
   return (
-    <View style={{ flex: 1 }}>
+    <View key={theme} style={{ flex: 1 }}>
       <Stack screenOptions={{
       headerShown: false,
       animation: 'slide_from_right',
@@ -126,9 +128,11 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <TuturinProvider>
-        <RouteGate />
-      </TuturinProvider>
+      <AppThemeProvider>
+        <TuturinProvider>
+          <RouteGate />
+        </TuturinProvider>
+      </AppThemeProvider>
     </SafeAreaProvider>
   );
 }
