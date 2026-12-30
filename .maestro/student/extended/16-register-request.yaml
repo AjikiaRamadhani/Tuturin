@@ -15,6 +15,20 @@ appId: com.ti23a2.Tuturin
 - inputText: ${REGISTER_PASSWORD}
 - tapOn:
     id: auth-submit
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
 - extendedWaitUntil:
     visible:
       id: confirm-email-title

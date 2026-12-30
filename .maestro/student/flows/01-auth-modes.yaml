@@ -2,6 +2,10 @@ appId: com.ti23a2.Tuturin
 ---
 - launchApp:
     clearState: true
+- assertVisible:
+    id: welcome-register
+- assertVisible:
+    id: welcome-google
 - tapOn:
     id: welcome-register
 - assertVisible:
@@ -10,12 +14,24 @@ appId: com.ti23a2.Tuturin
     id: auth-email
 - assertVisible:
     id: auth-password
+- scrollUntilVisible:
+    element:
+      id: auth-switch
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: auth-switch
 - assertVisible:
     id: auth-title
+- assertVisible:
+    id: auth-google
 - tapOn:
     id: auth-forgot
+- scrollUntilVisible:
+    element:
+      id: auth-title
+    direction: UP
+    timeout: 20000
 - assertVisible:
     id: auth-title
 - assertVisible:

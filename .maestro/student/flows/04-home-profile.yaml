@@ -15,6 +15,6 @@ appId: com.ti23a2.Tuturin
 - assertVisible:
     id: account-email
 - tapOn:
-    id: back-button
+    id: tab-home
 - assertVisible:
     id: home-greeting

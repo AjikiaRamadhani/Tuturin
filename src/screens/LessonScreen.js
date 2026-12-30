@@ -39,6 +39,7 @@ export default function LessonScreen({ lesson, savedVocab, onToggleVocab, onExit
     setArranged,
     badWords,
     okCount,
+    status,
     listening,
     cancelListening,
     handleMic,

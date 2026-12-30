@@ -15,17 +15,18 @@ $env:TEST_EMAIL = 'email-pelajar-uji@example.com'
 $env:TEST_PASSWORD = 'password-pelajar-uji'
 $env:ADMIN_EMAIL = 'email-admin-uji@example.com'
 $env:ADMIN_PASSWORD = 'password-admin-uji'
+$env:TEST_NEW_NAME = 'Nama Pelajar Baru'
 ```
 
 ## 1. Jalankan suite pelajar
 
 ```powershell
-maestro test -e TEST_EMAIL="$env:TEST_EMAIL" -e TEST_PASSWORD="$env:TEST_PASSWORD" .maestro/student/flows
+maestro test -e TEST_EMAIL="$env:TEST_EMAIL" -e TEST_PASSWORD="$env:TEST_PASSWORD" -e TEST_NEW_NAME="$env:TEST_NEW_NAME" .maestro/student/flows
 ```
 
 Flow berjalan menurut nomor di nama berkas:
 
-1. `01-auth-modes.yaml` — cek form daftar dan lupa sandi tanpa membuat akun atau mengirim email.
+1. `01-auth-modes.yaml` — cek halaman welcome, tombol Google, form daftar/login, dan form lupa sandi tanpa membuat akun atau mengirim email.
 2. `02-password-visibility.yaml` — cek tombol tampil/sembunyikan kata sandi.
 3. `03-login.yaml` — login dengan akun pelajar dari environment variable.
 4. `04-home-profile.yaml` — cek beranda, progres, profil, dan navigasi kembali.
@@ -33,8 +34,13 @@ Flow berjalan menurut nomor di nama berkas:
 6. `06-lesson-preview.yaml` — cek tujuan pelajaran lalu keluar tanpa mengubah progres.
 7. `07-lesson-practice.yaml` — mulai materi, cek petunjuk dan simpan/hapus kosakata, lalu uji transkrip simulasi dengan kecocokan 100%. Flow keluar sebelum menyelesaikan pelajaran.
 8. `08-preferences-cancel.yaml` — pilih semua level dan target harian satu per satu lalu batal; preferensi akun tidak berubah.
-9. `09-vocabulary-screen.yaml` — buka layar kosakata tersimpan lalu kembali dan scroll ke atas beranda.
-10. `10-logout.yaml` — keluar dari akun pelajar uji dan pastikan halaman sambutan muncul. Ini flow terakhir suite pelajar.
+9. `09-vocabulary-screen.yaml` — login mandiri, buka layar kosakata tersimpan, lalu kembali ke Beranda.
+10. `10-login-failure.yaml` — login dengan akun dan kata sandi yang tidak valid, lalu pastikan pesan kesalahan muncul dan halaman tidak berpindah.
+11. `11-edit-profile-name.yaml` — login sebagai pelajar, ubah nama profil, dan pastikan nama baru tampil. Gunakan akun uji karena nama permanen akan tersimpan di Supabase.
+12. `12-auth-empty-invalid.yaml` — uji login kosong, email tidak valid, password kosong, nama daftar kosong, dan password daftar tidak valid.
+13. `13-profile-name-empty.yaml` — uji penyimpanan nama profil kosong dan pastikan pesan validasi muncul serta nama lama tidak berubah.
+14. `14-theme-toggle.yaml` — login sebagai pelajar, lalu ganti tema Gelap dan Terang dari halaman Profil.
+15. `15-logout.yaml` — keluar dari akun pelajar uji dan pastikan halaman sambutan muncul. Ini flow terakhir suite pelajar.
 
 ## 2. Setelah pelajar lulus, jalankan suite admin
 
@@ -86,6 +92,14 @@ maestro test -e REGISTER_EMAIL="$env:REGISTER_EMAIL" -e REGISTER_OTP="$env:REGIS
 ```powershell
 $env:TEST_TYPING_ANSWER = 'kalimat Inggris pada langkah keenam'
 maestro test -e TEST_EMAIL="$env:TEST_EMAIL" -e TEST_PASSWORD="$env:TEST_PASSWORD" -e TEST_TYPING_ANSWER="$env:TEST_TYPING_ANSWER" .maestro/student/extended/15-full-lesson.yaml
+```
+
+- **Hapus akun:** `18-delete-account.yaml` menghapus akun dan seluruh data Supabase milik akun uji. Gunakan akun khusus yang boleh dipermanenkan. Konfirmasi pertama tidak membatalkan penghapusan; pastikan tidak memasukkan akun produksi atau akun utama.
+
+```powershell
+$env:DELETE_TEST_EMAIL = 'akun-hapus-uji@example.com'
+$env:DELETE_TEST_PASSWORD = 'password-akun-hapus-uji'
+maestro test -e DELETE_TEST_EMAIL="$env:DELETE_TEST_EMAIL" -e DELETE_TEST_PASSWORD="$env:DELETE_TEST_PASSWORD" .maestro/student/extended/18-delete-account.yaml
 ```
 
 ## Pengujian yang perlu dilakukan manual

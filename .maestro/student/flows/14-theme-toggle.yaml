@@ -1,0 +1,66 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: welcome-login
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: account-title
+- scrollUntilVisible:
+    element:
+      id: theme-light
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: theme-light
+- assertVisible:
+    id: theme-dark
+- scrollUntilVisible:
+    element:
+      id: theme-dark
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: theme-dark
+- scrollUntilVisible:
+    element:
+      id: theme-light
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: theme-light
+- scrollUntilVisible:
+    element:
+      id: theme-light
+    direction: DOWN
+    timeout: 20000

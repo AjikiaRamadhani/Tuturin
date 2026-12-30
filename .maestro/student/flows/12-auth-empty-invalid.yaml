@@ -1,0 +1,130 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
+- runFlow:
+    when:
+      visible:
+        id: tab-profile
+    commands:
+      - tapOn:
+          id: tab-profile
+      - extendedWaitUntil:
+          visible:
+            id: account-title
+          timeout: 30000
+      - scrollUntilVisible:
+          element:
+            id: logout-button
+          direction: DOWN
+          timeout: 20000
+      - tapOn:
+          id: logout-button
+- extendedWaitUntil:
+    visible:
+      id: welcome-login
+    timeout: 30000
+- assertVisible:
+    id: welcome-login
+- tapOn:
+    id: welcome-login
+- assertVisible:
+    id: auth-title
+
+# Login: semua kolom kosong
+- tapOn:
+    id: auth-submit
+- assertVisible:
+    id: auth-error
+- assertVisible:
+    text: "Email wajib diisi."
+
+# Login: format email tidak valid
+- tapOn:
+    id: auth-email
+- inputText: email-tidak-valid
+- tapOn:
+    id: auth-submit
+- assertVisible:
+    id: auth-error
+- assertVisible:
+    text: "Format email tidak valid."
+
+# Login: password kosong
+- tapOn:
+    id: auth-email
+    point: "90%,50%"
+- eraseText: 100
+- inputText: pelajar-ujicoba@example.com
+- tapOn:
+    id: auth-submit
+- assertVisible:
+    id: auth-error
+- assertVisible:
+    text: "Password wajib diisi."
+
+# Daftar: nama kosong
+- scrollUntilVisible:
+    element:
+      id: auth-switch
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: auth-switch
+- assertVisible:
+    id: auth-name
+- tapOn:
+    id: auth-submit
+- assertVisible:
+    id: auth-error
+- assertVisible:
+    text: "Nama wajib diisi."
+
+# Daftar: password kurang dari 8 karakter
+- tapOn:
+    id: auth-name
+- inputText: Pelajar Uji
+- tapOn:
+    id: auth-email
+- tapOn:
+    id: auth-email
+    point: "90%,50%"
+- eraseText: 100
+- inputText: pelajar-baru@example.com
+- tapOn:
+    id: auth-password
+- inputText: pendek
+- runFlow:
+    when:
+      visible:
+        text: "Not now"
+    commands:
+      - tapOn:
+          text: "Not now"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: auth-submit
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: auth-submit
+- assertVisible:
+    id: auth-error
+- assertVisible:
+    text: "Password minimal 8 karakter."
+

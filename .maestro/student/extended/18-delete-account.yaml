@@ -1,0 +1,61 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: welcome-login
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${DELETE_TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${DELETE_TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: account-title
+- scrollUntilVisible:
+    element:
+      id: delete-account-button
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: delete-account-button
+- assertVisible:
+    id: delete-confirm-text
+- tapOn:
+    id: delete-cancel
+- assertVisible:
+    id: delete-account-button
+- tapOn:
+    id: delete-account-button
+- assertVisible:
+    id: delete-confirm-text
+- tapOn:
+    id: delete-confirm
+- extendedWaitUntil:
+    visible:
+      id: welcome-login
+    timeout: 30000

@@ -1,0 +1,57 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: welcome-login
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: account-name-edit
+- tapOn:
+    id: account-name-edit
+- assertVisible:
+    id: account-name-input
+- tapOn:
+    id: account-name-input
+    point: "90%,50%"
+- eraseText: 100
+- inputText: ${TEST_NEW_NAME}
+- tapOn:
+    id: account-name-save
+- extendedWaitUntil:
+    visible:
+      text: "Nama pengguna berhasil diperbarui."
+    timeout: 30000
+- assertVisible:
+    id: account-name-edit
+- assertVisible:
+    text: ${TEST_NEW_NAME}

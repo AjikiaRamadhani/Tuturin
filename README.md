@@ -105,7 +105,9 @@ Setiap perubahan kode aplikasi atau konfigurasi Supabase yang tertanam memerluka
 
 ## Pengujian
 
-Jalankan pemeriksaan kode:
+### Pemeriksaan kode
+
+Jalankan pemeriksaan kode dan unit test domain:
 
 ```bash
 npm run lint
@@ -115,6 +117,82 @@ npx expo install --check
 ```
 
 `check:edge` memerlukan Deno CLI. Konfigurasi Deno hanya dipakai untuk Supabase Edge Function; `tsconfig.json` tetap memeriksa kode Expo tanpa mencampur global `Deno` ke aplikasi. VS Code disiapkan untuk mengaktifkan Deno Language Server hanya di `supabase/functions`.
+
+### Unit test domain
+Unit test domain dan cara menambahnya dijelaskan dalam [tests/README.md](tests/README.md).
+
+```bash
+npm run test:domain
+```
+
+Semua test dijalankan melalui `tests/domain/run.test.js`. Pastikan terminal berada di folder root proyek:
+
+```powershell
+Set-Location "E:\Semester 7\Mobile Testing\tuturin"
+npm run test:domain
+```
+
+Hasil yang diharapkan adalah seluruh test berstatus `pass`. Jika ada test gagal, baca nama test dan assertion pada terminal untuk mengetahui fungsi atau data yang salah.
+
+### Pengujian UI dengan Maestro
+
+Maestro menguji layar, tombol, input, dan alur pengguna pada emulator atau perangkat Android. Pastikan aplikasi sudah terpasang, emulator aktif, dan `adb` dapat melihat perangkat:
+
+```bash
+adb devices
+```
+
+Pasang APK preview terbaru untuk pengujian:
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Setelah APK terpasang, siapkan akun pelajar uji di Supabase. Jangan gunakan akun produksi atau akun admin utama.
+
+Di PowerShell:
+
+```powershell
+$env:TEST_EMAIL = "email-pelajar-uji@example.com"
+$env:TEST_PASSWORD = "password-pelajar-uji"
+$env:TEST_NEW_NAME = "Nama Pelajar Baru"
+```
+
+Jalankan suite pelajar:
+
+```powershell
+maestro test `
+  -e TEST_EMAIL="$env:TEST_EMAIL" `
+  -e TEST_PASSWORD="$env:TEST_PASSWORD" `
+  -e TEST_NEW_NAME="$env:TEST_NEW_NAME" `
+  .maestro/student/flows
+```
+
+Flow otomatis mencakup login gagal, login berhasil, logout, navigasi Profil, dan perubahan nama pengguna.
+
+Untuk menguji penghapusan akun, gunakan akun uji khusus karena akun dan data Supabase akan benar-benar dihapus:
+
+```powershell
+$env:DELETE_TEST_EMAIL = "akun-hapus-uji@example.com"
+$env:DELETE_TEST_PASSWORD = "password-akun-hapus-uji"
+
+maestro test `
+  -e DELETE_TEST_EMAIL="$env:DELETE_TEST_EMAIL" `
+  -e DELETE_TEST_PASSWORD="$env:DELETE_TEST_PASSWORD" `
+  .maestro/student/extended/18-delete-account.yaml
+```
+
+Lihat `.maestro/README.md` untuk daftar seluruh flow, akun uji, reset password OTP, registrasi, foto profil, mikrofon, dan pelajaran lengkap.
+
+### Urutan pengujian disarankan
+
+1. Jalankan `npm run lint`.
+2. Jalankan `npm run test:domain`.
+3. Pasang APK preview terbaru.
+4. Jalankan flow login gagal dan login berhasil.
+5. Jalankan flow edit nama dan logout.
+6. Jalankan pengujian Google OAuth, mikrofon, dan tampilan pada perangkat nyata.
+7. Jalankan flow hapus akun hanya memakai akun uji.
 
 `supabase/tests/rls_test.sql` adalah pengujian kebijakan database yang perlu dijalankan pada database Postgres lokal dengan shim pengujian. **Jangan jalankan file di `supabase/tests` pada proyek Supabase asli** karena setup test dapat mengosongkan data.
 

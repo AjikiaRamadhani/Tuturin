@@ -12,6 +12,20 @@ appId: com.ti23a2.Tuturin
 - inputText: ${ADMIN_PASSWORD}
 - tapOn:
     id: auth-submit
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
 - extendedWaitUntil:
     visible:
       id: admin-title

@@ -1,0 +1,26 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: welcome-login
+- assertVisible:
+    id: welcome-google
+- tapOn:
+    id: welcome-login
+- assertVisible:
+    id: auth-title
+- tapOn:
+    id: auth-email
+- inputText: akun-tidak-ada-tuturin@example.com
+- tapOn:
+    id: auth-password
+- inputText: PasswordSalah123!
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible:
+      id: auth-error
+    timeout: 30000
+- assertVisible:
+    id: auth-submit

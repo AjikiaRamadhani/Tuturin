@@ -1,0 +1,76 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: welcome-login
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
+- extendedWaitUntil:
+    visible:
+      id: home-greeting
+    timeout: 30000
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: account-name-edit
+- tapOn:
+    id: account-name-edit
+- assertVisible:
+    id: account-name-input
+- tapOn:
+    id: account-name-input
+    point: "90%,50%"
+- eraseText: 100
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: account-name-save
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: account-name-save
+- scrollUntilVisible:
+    element:
+      id: account-error
+    direction: DOWN
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: account-error
+    timeout: 10000
+- assertVisible:
+    text: "Nama pengguna tidak boleh kosong."
+- scrollUntilVisible:
+    element:
+      id: account-name-cancel
+    direction: UP
+    timeout: 20000
+- assertVisible:
+    id: account-name-cancel
+- tapOn:
+    id: account-name-cancel
+- assertVisible:
+    id: account-name-edit
