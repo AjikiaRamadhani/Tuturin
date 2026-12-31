@@ -49,6 +49,10 @@ maestro test -e ADMIN_EMAIL="$env:ADMIN_EMAIL" -e ADMIN_PASSWORD="$env:ADMIN_PAS
 ```
 
 `01-admin-tabs.yaml` login sebagai admin dan membuka ringkasan, form materi, manajemen materi, tujuan, dan pengguna. Flow ini hanya membaca halaman; tidak menyimpan atau menghapus data.
+`02-dashboard-analytics.yaml` menguji tampilan ringkasan analitik admin.
+`03-admin-validation.yaml` menguji negatif validasi pelajaran dan tujuan.
+`04-admin-login-failure.yaml` menguji login admin dengan kredensial salah.
+`05-admin-user-search.yaml` menguji pencarian pengguna yang tidak menghasilkan hasil.
 
 ## Flow lanjutan pelajar
 

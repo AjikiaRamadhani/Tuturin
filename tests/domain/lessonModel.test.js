@@ -84,3 +84,26 @@ test('form values and database payload preserve the canonical lesson shape', () 
   assert.equal('sortOrder' in payload, false);
   assert.equal(payload.steps[0].id, 'Boleh saya melihat menunya?');
 });
+
+test('admin draft accepts valid lesson with optional vocabulary and dialogue omitted', () => {
+  const result = parseLessonDraft({
+    ...validForm,
+    vocabulary: '',
+    dialogue: '',
+  }, { sortOrder: 5 });
+
+  assert.equal(result.error, '');
+  assert.equal(result.lesson.published, false);
+  assert.deepEqual(result.lesson.content.vocabulary, []);
+  assert.deepEqual(result.lesson.content.dialogue, []);
+});
+
+test('admin draft rejects missing title and malformed step rows', () => {
+  const missingTitle = parseLessonDraft({ ...validForm, title: '' });
+  const malformedStep = parseLessonDraft({ ...validForm, steps: 'Hello only' });
+
+  assert.equal(missingTitle.lesson, null);
+  assert.match(missingTitle.error, /Judul pelajaran/);
+  assert.equal(malformedStep.lesson, null);
+  assert.match(malformedStep.error, /Langkah latihan baris 1/);
+});

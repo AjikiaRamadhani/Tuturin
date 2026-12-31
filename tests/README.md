@@ -38,6 +38,7 @@ npm run test:domain
 | `tests/domain/learnerProgress.test.js` | Progres harian, streak, kosakata, penguasaan, dan durasi |
 | `tests/domain/learningPath.test.js` | Status pelajaran, urutan pembukaan, dan pelajaran berikutnya |
 | `tests/domain/practiceEvaluation.test.js` | Normalisasi teks, skor kecocokan ucapan, kata tambahan, dan aturan tata bahasa |
+| `tests/domain/lessonModel.test.js` (bagian admin) | Validasi draft pelajaran kosong/tidak valid, tujuan aktif, level, durasi, langkah, kosakata, dan dialog |
 
 ## Contoh menambah unit test
 
@@ -69,8 +70,8 @@ import './namaTest.test.js';
 Hasil yang sukses menampilkan test berstatus `pass`, misalnya:
 
 ```text
-27 tests
-27 pass
+29 tests
+29 pass
 0 fail
 ```
 

@@ -1,0 +1,43 @@
+appId: com.ti23a2.Tuturin
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${ADMIN_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${ADMIN_PASSWORD}
+- tapOn:
+    id: auth-submit
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
+- extendedWaitUntil:
+    visible:
+      id: admin-title
+    timeout: 30000
+- tapOn:
+    id: admin-tab-users
+- assertVisible:
+    id: admin-users-heading
+- tapOn:
+    id: admin-user-search
+- inputText: akun-tidak-ada-123
+- assertVisible:
+    id: admin-users-empty
+- assertVisible:
+    id: admin-user-search
