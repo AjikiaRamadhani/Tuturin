@@ -127,4 +127,5 @@ appId: com.ti23a2.Tuturin
     id: auth-error
 - assertVisible:
     text: "Password minimal 8 karakter."
+- takeScreenshot: "ST-UAT-012_12-auth-empty-invalid"
 

@@ -34,3 +34,4 @@ appId: com.ti23a2.Tuturin
     visible:
       id: home-greeting
     timeout: 30000
+- takeScreenshot: "ST-UAT-003_03-login"

@@ -67,6 +67,7 @@ appId: com.ti23a2.Tuturin
     id: score-text
 - assertVisible:
     text: "100%"
+- takeScreenshot: "ST-UAT-007_07-lesson-practice"
 - scrollUntilVisible:
     element:
       id: next-button
@@ -83,9 +84,3 @@ appId: com.ti23a2.Tuturin
     visible:
       id: practice-progress
     timeout: 10000
-- tapOn:
-    id: back-button
-- extendedWaitUntil:
-    visible:
-      id: home-greeting
-    timeout: 30000

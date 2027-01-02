@@ -1,7 +1,33 @@
 appId: com.ti23a2.Tuturin
 ---
 - launchApp:
-    stopApp: false
+    clearState: true
+- assertVisible:
+    id: welcome-login
+- tapOn:
+    id: welcome-login
+- tapOn:
+    id: auth-email
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: auth-password
+- inputText: ${TEST_PASSWORD}
+- tapOn:
+    id: auth-submit
+- runFlow:
+    when:
+      visible:
+        text: ".*Never.*"
+    commands:
+      - tapOn:
+          text: ".*Never.*"
+- runFlow:
+    when:
+      visible:
+        text: ".*Not now.*"
+    commands:
+      - tapOn:
+          text: ".*Not now.*"
 - tapOn:
     id: tab-home
 - extendedWaitUntil:
@@ -14,6 +40,7 @@ appId: com.ti23a2.Tuturin
     id: intro-title
 - assertVisible:
     id: intro-objective-0
+- takeScreenshot: "ST-UAT-006_06-lesson-preview"
 - tapOn:
     id: back-button
 - assertVisible:

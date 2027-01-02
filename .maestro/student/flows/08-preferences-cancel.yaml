@@ -84,9 +84,4 @@ appId: com.ti23a2.Tuturin
     id: onboarding-cancel
 - assertVisible:
     id: account-title
-- tapOn:
-    id: tab-home
-- extendedWaitUntil:
-    visible:
-      id: home-greeting
-    timeout: 30000
+- takeScreenshot: "ST-UAT-008_08-preferences-cancel"

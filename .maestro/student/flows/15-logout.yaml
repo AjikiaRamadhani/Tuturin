@@ -53,3 +53,4 @@ appId: com.ti23a2.Tuturin
     visible:
       id: welcome-login
     timeout: 30000
+- takeScreenshot: "ST-UAT-015_15-logout"

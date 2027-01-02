@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5554" tests="15" failures="1" time="517.872" timestamp="2027-01-02T22:42:58">
+    <testcase id="01-auth-modes" name="01-auth-modes" classname="01-auth-modes" file=".maestro\student\flows\01-auth-modes.yaml" time="22.416" timestamp="2027-01-02T22:42:58" status="SUCCESS"/>
+    <testcase id="02-password-visibility" name="02-password-visibility" classname="02-password-visibility" file=".maestro\student\flows\02-password-visibility.yaml" time="11.872" timestamp="2027-01-02T22:43:20" status="SUCCESS"/>
+    <testcase id="03-login" name="03-login" classname="03-login" file=".maestro\student\flows\03-login.yaml" time="29.883" timestamp="2027-01-02T22:43:32" status="SUCCESS"/>
+    <testcase id="04-home-profile" name="04-home-profile" classname="04-home-profile" file=".maestro\student\flows\04-home-profile.yaml" time="3.802" timestamp="2027-01-02T22:44:02" status="SUCCESS"/>
+    <testcase id="05-learning-path" name="05-learning-path" classname="05-learning-path" file=".maestro\student\flows\05-learning-path.yaml" time="31.102" timestamp="2027-01-02T22:44:06" status="ERROR">
+      <failure>Assertion is false: id: home-greeting is visible</failure>
+    </testcase>
+    <testcase id="06-lesson-preview" name="06-lesson-preview" classname="06-lesson-preview" file=".maestro\student\flows\06-lesson-preview.yaml" time="8.106" timestamp="2027-01-02T22:44:37" status="SUCCESS"/>
+    <testcase id="07-lesson-practice" name="07-lesson-practice" classname="07-lesson-practice" file=".maestro\student\flows\07-lesson-practice.yaml" time="49.176" timestamp="2027-01-02T22:44:45" status="SUCCESS"/>
+    <testcase id="08-preferences-cancel" name="08-preferences-cancel" classname="08-preferences-cancel" file=".maestro\student\flows\08-preferences-cancel.yaml" time="48.067" timestamp="2027-01-02T22:45:34" status="SUCCESS"/>
+    <testcase id="09-vocabulary-screen" name="09-vocabulary-screen" classname="09-vocabulary-screen" file=".maestro\student\flows\09-vocabulary-screen.yaml" time="41.019" timestamp="2027-01-02T22:46:22" status="SUCCESS"/>
+    <testcase id="10-login-failure" name="10-login-failure" classname="10-login-failure" file=".maestro\student\flows\10-login-failure.yaml" time="22.548" timestamp="2027-01-02T22:47:03" status="SUCCESS"/>
+    <testcase id="11-edit-profile-name" name="11-edit-profile-name" classname="11-edit-profile-name" file=".maestro\student\flows\11-edit-profile-name.yaml" time="44.189" timestamp="2027-01-02T22:47:26" status="SUCCESS"/>
+    <testcase id="12-auth-empty-invalid" name="12-auth-empty-invalid" classname="12-auth-empty-invalid" file=".maestro\student\flows\12-auth-empty-invalid.yaml" time="73.685" timestamp="2027-01-02T22:48:10" status="SUCCESS"/>
+    <testcase id="13-profile-name-empty" name="13-profile-name-empty" classname="13-profile-name-empty" file=".maestro\student\flows\13-profile-name-empty.yaml" time="49.433" timestamp="2027-01-02T22:49:24" status="SUCCESS"/>
+    <testcase id="14-theme-toggle" name="14-theme-toggle" classname="14-theme-toggle" file=".maestro\student\flows\14-theme-toggle.yaml" time="42.954" timestamp="2027-01-02T22:50:13" status="SUCCESS"/>
+    <testcase id="15-logout" name="15-logout" classname="15-logout" file=".maestro\student\flows\15-logout.yaml" time="39.499" timestamp="2027-01-02T22:50:56" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

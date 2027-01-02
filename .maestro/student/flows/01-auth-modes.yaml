@@ -38,3 +38,4 @@ appId: com.ti23a2.Tuturin
     id: auth-email
 - assertVisible:
     id: auth-submit
+- takeScreenshot: "ST-UAT-001_01-auth-modes"

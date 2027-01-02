@@ -55,3 +55,4 @@ appId: com.ti23a2.Tuturin
     id: account-name-edit
 - assertVisible:
     text: ${TEST_NEW_NAME}
+- takeScreenshot: "ST-UAT-011_11-edit-profile-name"

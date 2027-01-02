@@ -4,3 +4,8 @@ import './authValidation.test.js';
 import './learnerProgress.test.js';
 import './learningPath.test.js';
 import './practiceEvaluation.test.js';
+import './lessonFeedback.test.js';
+import './lessonCatalog.test.js';
+import './lessonModelEdge.test.js';
+import './practiceEvaluationEdge.test.js';
+import './learnerProgressEdge.test.js';

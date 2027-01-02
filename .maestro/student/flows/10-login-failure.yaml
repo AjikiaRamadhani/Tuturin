@@ -24,3 +24,4 @@ appId: com.ti23a2.Tuturin
     timeout: 30000
 - assertVisible:
     id: auth-submit
+- takeScreenshot: "ST-UAT-010_10-login-failure"

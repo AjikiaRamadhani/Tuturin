@@ -41,6 +41,7 @@ appId: com.ti23a2.Tuturin
       id: theme-light
     direction: DOWN
     timeout: 20000
+- takeScreenshot: "ST-UAT-014_14-theme-toggle"
 - assertVisible:
     id: theme-light
 - assertVisible:

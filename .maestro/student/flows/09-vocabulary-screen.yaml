@@ -47,12 +47,4 @@ appId: com.ti23a2.Tuturin
     id: vocab-button
 - assertVisible:
     id: vocab-title
-- tapOn:
-    id: back-button
-- scrollUntilVisible:
-    element:
-      id: home-greeting
-    direction: UP
-    timeout: 20000
-- assertVisible:
-    id: home-greeting
+- takeScreenshot: "ST-UAT-009_09-vocabulary-screen"

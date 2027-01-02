@@ -36,6 +36,7 @@ appId: com.ti23a2.Tuturin
     id: tab-profile
 - assertVisible:
     id: account-name-edit
+- takeScreenshot: "ST-UAT-013_13-profile-name-empty"
 - tapOn:
     id: account-name-edit
 - assertVisible:
